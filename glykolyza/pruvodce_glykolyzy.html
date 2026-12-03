@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Glykolýza – Interaktivní průvodce (10 kroků)</title>
+<title>Glykolýza – Interaktivní trenažér (10 kroků)</title>
 <style>
   :root {
     --bg: #0f131a;
@@ -79,17 +79,8 @@
     top: 0;
     z-index: 50;
   }
-  .brand h1 {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .brand p {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
+  .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
   .brand a { color: var(--accent); text-decoration: none; }
   .brand a:hover { text-decoration: underline; }
 
@@ -112,10 +103,7 @@
     cursor: pointer;
     transition: all 0.18s ease;
   }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
   .tab-btn:hover:not(.active) { color: var(--text); }
 
   .theme-btn {
@@ -129,11 +117,7 @@
     font-weight: 600;
   }
 
-  main {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 20px 20px 48px;
-  }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; }
 
   .view { display: none; }
   .view.active { display: block; animation: fadeIn 0.25s ease; }
@@ -142,16 +126,30 @@
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  @keyframes pulseArrow {
-    0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(5px); }
-  }
   @keyframes stepSwap {
     from { opacity: 0; transform: scale(0.97); }
     to { opacity: 1; transform: scale(1); }
   }
 
-  /* Phase Legend */
+  .intro-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .intro-box strong { color: var(--text); }
+
+  .nav-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
   .phase-legend {
     display: flex;
     flex-wrap: wrap;
@@ -174,12 +172,11 @@
   .dot-split { background: var(--rose); }
   .dot-open { background: var(--emerald); }
 
-  /* Stepper Bar */
   .stepper {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     gap: 6px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   .step-chip {
     background: var(--surface);
@@ -207,183 +204,13 @@
   .step-chip.active.cat-split { box-shadow: 0 0 0 2px var(--rose); }
   .step-chip.active.cat-open { box-shadow: 0 0 0 2px var(--emerald); }
 
-  /* Stage Card */
-  .stage-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px;
-    box-shadow: var(--shadow);
-  }
-  .stage-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .stage-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .step-badge {
-    font-weight: 800;
-    font-size: 0.85rem;
-    padding: 4px 10px;
-    border-radius: 7px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .step-badge.split { background: var(--rose-soft); color: var(--rose); }
-  .step-badge.open { background: var(--emerald-soft); color: var(--emerald); }
-  .mult-badge {
-    font-weight: 700;
-    font-size: 0.78rem;
-    padding: 4px 9px;
-    border-radius: 7px;
-    background: var(--violet-soft);
-    color: var(--violet);
-  }
-  .stage-title h2 {
-    margin: 0;
-    font-size: 1.18rem;
-  }
-  .form-badge {
-    font-size: 0.78rem;
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-weight: 600;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  /* Reaction Canvas */
-  .reaction-stage {
-    display: grid;
-    grid-template-columns: 1fr minmax(190px, 240px) 1fr;
-    align-items: center;
-    gap: 16px;
-    min-height: 310px;
-    animation: stepSwap 0.3s ease;
-  }
-  .mol-box {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 14px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 290px;
-  }
-  .mol-box.dual {
-    gap: 10px;
-  }
-  .mol-svg-wrap {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  .mol-svg-wrap svg {
-    max-width: 100%;
-    height: auto;
-    display: block;
-  }
-  .mol-name {
-    margin-top: 8px;
-    text-align: center;
-    font-weight: 700;
-    font-size: 0.96rem;
-  }
-  .mol-en {
-    font-size: 0.8rem;
-    color: var(--muted);
-    font-weight: 500;
-    text-align: center;
-  }
-  .mol-subnote {
-    margin-top: 4px;
-    font-size: 0.75rem;
-    color: var(--amber);
-    text-align: center;
-  }
-
-  .arrow-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    text-align: center;
-  }
-  .enzyme-pill {
-    background: var(--accent-soft);
-    border: 1px solid var(--accent);
-    color: var(--text);
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 0.88rem;
-    width: 100%;
-  }
-  .enzyme-pill .en {
-    display: block;
-    font-size: 0.76rem;
-    font-weight: 500;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .enz-type {
-    color: var(--rose);
-    font-weight: 800;
-  }
-  .arrow-svg {
-    width: 130px;
-    height: 36px;
-  }
-  .arrow-svg.playing { animation: pulseArrow 1s infinite ease-in-out; }
-  .cofactor-pills {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-  }
-  .cof-badge {
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--amber-soft);
-    color: var(--amber);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-  }
-  .cof-badge.gain {
-    background: var(--emerald-soft);
-    color: var(--emerald);
-    border-color: rgba(52, 211, 153, 0.35);
-  }
-  .cof-badge.neutral {
-    background: var(--surface-2);
-    color: var(--muted);
-    border-color: var(--border);
-  }
-
-  /* Controls */
   .controls {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-top: 18px;
-    padding-top: 16px;
+    padding-top: 12px;
     border-top: 1px solid var(--border);
   }
   .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -402,16 +229,97 @@
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   .btn.primary:hover { filter: brightness(1.08); }
-  .btn.playing { background: var(--rose); border-color: var(--rose); color: #fff; }
   .kbd-hint { font-size: 0.78rem; color: var(--muted); }
 
-  /* Mechanism Details */
-  .mech-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 14px;
-    margin-top: 16px;
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
   }
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stage-title h2 { margin: 0; font-size: 1.18rem; }
+  .step-badge {
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .step-badge.split { background: var(--rose-soft); color: var(--rose); }
+  .step-badge.open { background: var(--emerald-soft); color: var(--emerald); }
+  .mult-badge {
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--violet-soft);
+    color: var(--violet);
+  }
+  .form-badge {
+    font-size: 0.78rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .reaction-stage {
+    display: grid;
+    grid-template-columns: 1fr minmax(200px, 255px) 1fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 310px;
+    animation: stepSwap 0.3s ease;
+  }
+  .mol-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 290px;
+  }
+  .mol-box.dual { gap: 10px; }
+  .mol-svg-wrap { width: 100%; display: flex; justify-content: center; align-items: center; }
+  .mol-svg-wrap svg { max-width: 100%; height: auto; display: block; }
+  .mol-name { margin-top: 8px; text-align: center; font-weight: 700; font-size: 0.96rem; }
+  .mol-en { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-align: center; }
+  .mol-subnote { margin-top: 4px; font-size: 0.75rem; color: var(--amber); text-align: center; }
+
+  .arrow-col { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .enzyme-pill {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    width: 100%;
+  }
+  .enzyme-pill .en { display: block; font-size: 0.76rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .enz-type { color: var(--rose); font-weight: 800; }
+  .arrow-svg { width: 240px; max-width: 100%; height: auto; display: block; }
+
+  .mech-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 16px; }
   .info-panel {
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -428,6 +336,7 @@
   .info-panel p { margin: 0; font-size: 0.91rem; }
   .info-panel ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
   .info-panel li { margin-bottom: 4px; }
+  .info-panel ul.sub-note { margin-top: 4px; color: var(--muted); font-size: 0.84rem; }
 
   .summary-bar {
     margin-top: 18px;
@@ -452,108 +361,6 @@
     font-weight: 600;
   }
 
-  /* Blind Map */
-  .blind-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-  }
-  .toggle-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .blind-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .blind-row {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 14px 16px;
-    display: grid;
-    grid-template-columns: 74px 1fr 220px 1fr;
-    align-items: center;
-    gap: 14px;
-  }
-  .blind-step-num {
-    font-weight: 800;
-    font-size: 0.92rem;
-    text-align: center;
-    padding: 8px 6px;
-    border-radius: 9px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-  }
-  .blind-mol {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--surface-2);
-    border-radius: 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-  }
-  .blind-mol svg { width: 112px; height: auto; flex-shrink: 0; }
-  .reveal-box {
-    cursor: pointer;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px dashed var(--border);
-    background: var(--surface);
-    transition: all 0.2s ease;
-    font-size: 0.84rem;
-    font-weight: 600;
-    user-select: none;
-  }
-  .reveal-box.masked {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--surface-2),
-      var(--surface-2) 6px,
-      var(--border) 6px,
-      var(--border) 12px
-    );
-    color: transparent;
-    position: relative;
-  }
-  .reveal-box.masked::after {
-    content: "Klikni pro odkrytí";
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-    font-size: 0.76rem;
-    font-weight: 700;
-    background: rgba(15, 19, 26, 0.72);
-    border-radius: 7px;
-  }
-  body.light .reveal-box.masked::after {
-    background: rgba(255, 255, 255, 0.82);
-  }
-  .blind-center {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: stretch;
-  }
-
-  /* Quiz */
   .quiz-header {
     display: flex;
     flex-wrap: wrap;
@@ -566,12 +373,7 @@
     padding: 12px 16px;
     margin-bottom: 16px;
   }
-  .quiz-stats {
-    display: flex;
-    gap: 14px;
-    font-weight: 700;
-    font-size: 0.9rem;
-  }
+  .quiz-stats { display: flex; gap: 14px; font-weight: 700; font-size: 0.9rem; }
   .quiz-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -579,11 +381,7 @@
     padding: 24px;
     box-shadow: var(--shadow);
   }
-  .quiz-q {
-    font-size: 1.08rem;
-    font-weight: 700;
-    margin: 0 0 16px;
-  }
+  .quiz-q { font-size: 1.08rem; font-weight: 700; margin: 0 0 16px; }
   .quiz-visual {
     display: flex;
     flex-wrap: wrap;
@@ -598,11 +396,7 @@
     min-height: 170px;
   }
   .quiz-visual svg { max-width: 240px; height: auto; }
-  .quiz-options {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .opt-btn {
     text-align: left;
     padding: 13px 16px;
@@ -634,7 +428,6 @@
     .stepper { grid-template-columns: repeat(5, 1fr); }
     .reaction-stage { grid-template-columns: 1fr; }
     .mech-grid { grid-template-columns: 1fr; }
-    .blind-row { grid-template-columns: 1fr; }
     .quiz-options { grid-template-columns: 1fr; }
   }
 </style>
@@ -643,23 +436,41 @@
 
 <header>
   <div class="brand">
-    <h1>Glykolýza – Interaktivní průvodce (10 kroků)</h1>
+    <h1>Glykolýza – Interaktivní trenažér (10 kroků)</h1>
     <p>Zdroj: <a href="https://ncstate.pressbooks.pub/ncstateorgchem/chapter/catabolism-of-carbohydrates-glycolysis/" target="_blank" rel="noopener">NC State Pressbooks – Catabolism of Carbohydrates: Glycolysis (29.5)</a></p>
+  </div>
+
+  <div class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="guide">1. Průvodce (1–10)</button>
+    <button class="tab-btn" data-tab="quiz">2. Kvíz ABCD</button>
   </div>
 
   <button class="theme-btn" id="themeToggle" title="Přepnout světlý / tmavý režim">☀️ / 🌙</button>
 </header>
 
 <main>
-  <!-- VIEW 1: STEP-BY-STEP GUIDE -->
   <section id="view-guide" class="view active">
-    <div class="phase-legend">
-      <span class="phase-pill"><span class="dot dot-cyclic"></span>Kroky 1–3: 6uhlíkaté cukry (převážně cyklická forma)</span>
-      <span class="phase-pill"><span class="dot dot-split"></span>Krok 4: Aldoláza – přechod na necyklickou formu &amp; štěpení</span>
-      <span class="phase-pill"><span class="dot dot-open"></span>Kroky 5–10: 3uhlíkaté meziprodukty (výhradně necyklické)</span>
+    <div class="intro-box">
+      <strong>Co je glykolýza?</strong> 10kroková metabolická dráha (Embden–Meyerhoffova dráha), která štěpí jednu 6uhlíkatou molekulu <strong>glukózy</strong> na dvě 3uhlíkaté molekuly <strong>pyruvátu</strong> (CH₃COCO₂⁻) za čistého zisku <strong>2 ATP</strong> a <strong>2 NADH</strong>. Obsahuje <strong>3 nevratné kroky</strong> <em>(kroky 1, 3 a 10 — uvolní se při nich velké množství energie a rovnováha je výrazně posunutá doprava)</em>, zatímco zbylé kroky jsou vratné.
     </div>
 
-    <div class="stepper" id="stepper"></div>
+    <div class="nav-panel">
+      <div class="phase-legend">
+        <span class="phase-pill"><span class="dot dot-cyclic"></span>Kroky 1–3: 6uhlíkaté cukry (převážně cyklická forma)</span>
+        <span class="phase-pill"><span class="dot dot-split"></span>Krok 4: Aldoláza – přechod na necyklickou formu &amp; štěpení</span>
+        <span class="phase-pill"><span class="dot dot-open"></span>Kroky 5–10: 3uhlíkaté meziprodukty (výhradně necyklické)</span>
+      </div>
+
+      <div class="stepper" id="stepper"></div>
+
+      <div class="controls">
+        <div class="btn-group">
+          <button class="btn" id="btnPrev">← Předchozí</button>
+          <button class="btn primary" id="btnNext">Další →</button>
+        </div>
+        <div class="kbd-hint">Tip: k posunu můžeš použít i šipky ← / → na klávesnici</div>
+      </div>
+    </div>
 
     <div class="stage-card" id="stageCard"></div>
 
@@ -668,54 +479,56 @@
       <div class="eq-code">Glukóza + 2 NAD⁺ + 2 Pᵢ + 2 ADP → 2 Pyruvát (CH₃COCO₂⁻) + 2 NADH + 2 ATP + 2 H₂O</div>
     </div>
   </section>
+
+  <section id="view-quiz" class="view">
+    <div class="quiz-header">
+      <div class="btn-group">
+        <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
+        <button class="btn quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
+        <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
+      </div>
+      <div class="quiz-stats">
+        <span id="qProgress">Otázka 1 / 10</span>
+        <span style="color:var(--emerald)" id="qScore">Skóre: 0</span>
+        <button class="btn" id="btnRestartQuiz">Nový kvíz</button>
+      </div>
+    </div>
+    <div class="quiz-card" id="quizCard"></div>
+  </section>
 </main>
 
 <script>
-// ============================================================
-// PURE SVG STRUCTURAL FORMULAS
-// Steps 1-3: Cyclic (Haworth) forms
-// Step 4: Open-chain FBP -> DHAP + GAP
-// Steps 5-10: Strictly open-chain (acyclic) 3-carbon intermediates
-// ============================================================
-
+// === SVG strukturní vzorce ===
 const SVG_MOLS = {
-  // 1. alpha-D-Glucose (Haworth pyranose)
-  glucose: (hi = "") => `
+  glucose: (hi = "") => {
+    const c6LineAttr = hi === "c6" ? 'stroke="var(--svg-hi)" stroke-width="3.2"' : "";
+    const c6Box = hi === "c6" ? '<rect x="52" y="16" width="84" height="26" rx="7" fill="var(--accent-soft)" stroke="var(--svg-hi)" stroke-width="1.5"/>' : "";
+    const c6Fill = hi === "c6" ? "var(--svg-hi)" : "var(--svg-text)";
+    return `
     <svg viewBox="0 0 260 205" xmlns="http://www.w3.org/2000/svg" aria-label="alfa-D-glukóza">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <!-- Pyranose ring -->
         <polygon points="62,115 92,148 168,148 198,115 168,82 92,82" />
-        <!-- Front bold edge -->
         <line x1="92" y1="148" x2="168" y2="148" stroke-width="3.6" />
-        <!-- Substituents (without ring hydrogens) -->
-        <!-- C1 (198,115): alpha-OH down -->
         <line x1="198" y1="115" x2="198" y2="152" />
-        <!-- C2 (168,148): OH down -->
         <line x1="168" y1="148" x2="168" y2="178" />
-        <!-- C3 (92,148): OH up -->
         <line x1="92" y1="148" x2="92" y2="118" />
-        <!-- C4 (62,115): OH down -->
         <line x1="62" y1="115" x2="62" y2="152" />
-        <!-- C5 (92,82): C6 CH2OH up -->
-        <line x1="92" y1="82" x2="92" y2="48" ${hi==='c6' ? 'stroke="var(--svg-hi)" stroke-width="3.2"' : ''} />
+        <line x1="92" y1="82" x2="92" y2="48" ${c6LineAttr} />
       </g>
-      <!-- Ring oxygen cover -->
       <rect x="157" y="71" width="22" height="22" rx="4" fill="var(--surface-2)" />
       <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
         <text x="168" y="87" fill="var(--svg-o)">O</text>
-        <!-- C6 -->
-        ${hi==='c6' ? '<rect x="52" y="16" width="84" height="26" rx="7" fill="var(--accent-soft)" stroke="var(--svg-hi)" stroke-width="1.5"/>' : ''}
-        <text x="94" y="34" fill="${hi==='c6' ? 'var(--svg-hi)' : 'var(--svg-text)'}">CH₂OH</text>
-        <!-- C1..C4 OH labels -->
+        ${c6Box}
+        <text x="94" y="34" fill="${c6Fill}">CH₂OH</text>
         <text x="206" y="168" fill="var(--svg-o)">OH</text>
         <text x="168" y="193" fill="var(--svg-o)">OH</text>
         <text x="92" y="113" fill="var(--svg-o)">OH</text>
         <text x="56" y="168" fill="var(--svg-o)">OH</text>
       </g>
-    </svg>`,
+    </svg>`;
+  },
 
-  // 2. alpha-D-Glucose 6-phosphate (Haworth pyranose)
-  g6p: (hi = "") => `
+  g6p: () => `
     <svg viewBox="0 0 265 205" xmlns="http://www.w3.org/2000/svg" aria-label="glukóza-6-fosfát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="62,115 92,148 168,148 198,115 168,82 92,82" />
@@ -738,20 +551,14 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 3a. alpha-D-Fructose 6-phosphate (product of step 2, Haworth furanose)
   f6p_alpha: () => `
     <svg viewBox="0 0 270 205" xmlns="http://www.w3.org/2000/svg" aria-label="alfa-fruktóza-6-fosfát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <!-- Furanose ring: O top (135,66), C2 right (192,108), C3 (168,154), C4 (102,154), C5 left (78,108) -->
         <polygon points="135,66 192,108 168,154 102,154 78,108" />
         <line x1="102" y1="154" x2="168" y2="154" stroke-width="3.6" />
-        <!-- C5: C6-P up -->
         <line x1="78" y1="108" x2="78" y2="54" stroke="var(--svg-p)" stroke-width="2.6" />
-        <!-- C4: OH down -->
         <line x1="102" y1="154" x2="102" y2="182" />
-        <!-- C3: OH up -->
         <line x1="168" y1="154" x2="168" y2="124" />
-        <!-- C2 (alpha): CH2OH up, OH down -->
         <line x1="192" y1="108" x2="192" y2="62" />
         <line x1="192" y1="108" x2="192" y2="148" />
       </g>
@@ -767,7 +574,6 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 3b. beta-D-Fructose 6-phosphate (reactant of step 3, Haworth furanose)
   f6p_beta: () => `
     <svg viewBox="0 0 270 205" xmlns="http://www.w3.org/2000/svg" aria-label="beta-fruktóza-6-fosfát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -776,7 +582,6 @@ const SVG_MOLS = {
         <line x1="78" y1="108" x2="78" y2="54" stroke="var(--svg-p)" stroke-width="2.6" />
         <line x1="102" y1="154" x2="102" y2="182" />
         <line x1="168" y1="154" x2="168" y2="124" />
-        <!-- C2 (beta): OH up, CH2OH down (highlighted for step 3 phosphorylation) -->
         <line x1="192" y1="108" x2="192" y2="68" />
         <line x1="192" y1="108" x2="192" y2="152" stroke="var(--svg-hi)" stroke-width="3" />
       </g>
@@ -793,7 +598,6 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 4a. beta-D-Fructose 1,6-bisphosphate (cyclic, product of step 3)
   fbp_cyclic: () => `
     <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="beta-fruktóza-1,6-bisfosfát cyklická forma">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -818,57 +622,44 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 4b. Fructose 1,6-bisphosphate OPEN-CHAIN (Step 4 reactant - cleavage between C3 and C4!)
   fbp_open: () => `
     <svg viewBox="0 0 260 245" xmlns="http://www.w3.org/2000/svg" aria-label="fruktóza-1,6-bisfosfát otevřený řetězec">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <!-- Vertical C1-C6 chain -->
         <line x1="120" y1="38" x2="120" y2="206" />
-        <!-- C2=O -->
         <line x1="128" y1="68" x2="162" y2="68" stroke="var(--svg-o)" stroke-width="2.2"/>
         <line x1="128" y1="74" x2="162" y2="74" stroke="var(--svg-o)" stroke-width="2.2"/>
-        <!-- C3: HO left, H right -->
         <line x1="88" y1="106" x2="152" y2="106" />
-        <!-- C4: H left, OH right -->
         <line x1="88" y1="144" x2="152" y2="144" />
-        <!-- C5: H left, OH right -->
         <line x1="88" y1="178" x2="152" y2="178" />
-        <!-- Cleavage line between C3 and C4 -->
         <line x1="34" y1="125" x2="226" y2="125" stroke="var(--svg-cut)" stroke-width="2.2" stroke-dasharray="6,5" />
       </g>
       <g font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
-        <!-- C1 -->
         <rect x="56" y="10" width="128" height="25" rx="7" fill="var(--amber-soft)" stroke="var(--svg-p)" stroke-width="1.4"/>
         <text x="120" y="27" fill="var(--svg-p)">CH₂–O–PO₃²⁻</text>
         <text x="34" y="27" font-size="11" fill="var(--muted)">C1</text>
-        <!-- C2 -->
         <rect x="111" y="61" width="18" height="19" fill="var(--surface-2)"/>
         <text x="120" y="76">C</text>
         <text x="174" y="76" fill="var(--svg-o)">O</text>
         <text x="34" y="76" font-size="11" fill="var(--muted)">C2</text>
-        <!-- C3 -->
         <text x="72" y="110" fill="var(--svg-o)">HO</text>
         <text x="164" y="110" fill="var(--muted)">H</text>
         <text x="34" y="110" font-size="11" fill="var(--muted)">C3</text>
-        <!-- Cut label -->
         <text x="206" y="120" font-size="10.5" fill="var(--svg-cut)">štěpení C3–C4</text>
-        <!-- C4 -->
         <text x="74" y="148" fill="var(--muted)">H</text>
         <text x="168" y="148" fill="var(--svg-o)">OH</text>
         <text x="34" y="148" font-size="11" fill="var(--muted)">C4</text>
-        <!-- C5 -->
         <text x="74" y="182" fill="var(--muted)">H</text>
         <text x="168" y="182" fill="var(--svg-o)">OH</text>
         <text x="34" y="182" font-size="11" fill="var(--muted)">C5</text>
-        <!-- C6 -->
         <rect x="56" y="208" width="128" height="25" rx="7" fill="var(--amber-soft)" stroke="var(--svg-p)" stroke-width="1.4"/>
         <text x="120" y="225" fill="var(--svg-p)">CH₂–O–PO₃²⁻</text>
         <text x="34" y="225" font-size="11" fill="var(--muted)">C6</text>
       </g>
     </svg>`,
 
-  // 5. DHAP (Dihydroxyacetone phosphate, open-chain C3)
-  dhap: (hi = "") => hi === "flip" ? `
+  dhap: (hi = "") => {
+    if (hi === "flip") {
+      return `
     <svg viewBox="0 0 240 165" xmlns="http://www.w3.org/2000/svg" aria-label="dihydroxyacetonfosfát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
         <line x1="110" y1="42" x2="110" y2="124" />
@@ -883,7 +674,9 @@ const SVG_MOLS = {
         <rect x="46" y="126" width="128" height="25" rx="7" fill="var(--amber-soft)" stroke="var(--svg-p)" stroke-width="1.4"/>
         <text x="110" y="143" fill="var(--svg-p)">CH₂–O–PO₃²⁻</text>
       </g>
-    </svg>` : `
+    </svg>`;
+    }
+    return `
     <svg viewBox="0 0 240 155" xmlns="http://www.w3.org/2000/svg" aria-label="dihydroxyacetonfosfát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
         <line x1="110" y1="36" x2="110" y2="118" />
@@ -898,18 +691,16 @@ const SVG_MOLS = {
         <text x="164" y="82" fill="var(--svg-o)">O</text>
         <text x="110" y="136">CH₂OH</text>
       </g>
-    </svg>`,
+    </svg>`;
+  },
 
-  // 6. GAP (Glyceraldehyde 3-phosphate, open-chain C3)
   gap: () => `
     <svg viewBox="0 0 240 165" xmlns="http://www.w3.org/2000/svg" aria-label="glyceraldehyd-3-fosfát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <line x1="110" y1="44" x2="110" y2="124" />
-        <!-- C1 aldehyde O=C-H (same angle as 1,3-BPG / 3-PG) -->
+        <line x1="110" y1="49" x2="110" y2="124" />
         <line x1="102" y1="36" x2="74" y2="20" stroke="var(--svg-o)" />
         <line x1="98" y1="42" x2="70" y2="26" stroke="var(--svg-o)" />
         <line x1="118" y1="38" x2="144" y2="26" />
-        <!-- C2 H-C-OH -->
         <line x1="78" y1="84" x2="142" y2="84" />
       </g>
       <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
@@ -923,17 +714,13 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 7. 1,3-Bisphosphoglycerate (open-chain C3)
   bpg13: () => `
     <svg viewBox="0 0 265 175" xmlns="http://www.w3.org/2000/svg" aria-label="1,3-bisfosfoglycerát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <line x1="106" y1="48" x2="106" y2="132" />
-        <!-- C1=O -->
+        <line x1="106" y1="52" x2="106" y2="132" />
         <line x1="98" y1="40" x2="70" y2="24" stroke="var(--svg-o)" />
         <line x1="94" y1="46" x2="66" y2="30" stroke="var(--svg-o)" />
-        <!-- C1-OPO3 -->
         <line x1="114" y1="42" x2="146" y2="30" stroke="var(--svg-p)" stroke-width="2.8" />
-        <!-- C2 -->
         <line x1="74" y1="90" x2="138" y2="90" />
       </g>
       <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
@@ -948,11 +735,10 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 8. 3-Phosphoglycerate (open-chain C3)
   pg3: () => `
     <svg viewBox="0 0 245 170" xmlns="http://www.w3.org/2000/svg" aria-label="3-fosfoglycerát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <line x1="110" y1="44" x2="110" y2="128" />
+        <line x1="110" y1="49" x2="110" y2="128" />
         <line x1="102" y1="36" x2="74" y2="22" stroke="var(--svg-o)" />
         <line x1="98" y1="42" x2="70" y2="28" stroke="var(--svg-o)" />
         <line x1="118" y1="38" x2="148" y2="26" stroke="var(--svg-o)" />
@@ -969,11 +755,10 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 9. 2-Phosphoglycerate (open-chain C3)
   pg2: () => `
     <svg viewBox="0 0 265 170" xmlns="http://www.w3.org/2000/svg" aria-label="2-fosfoglycerát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <line x1="100" y1="44" x2="100" y2="128" />
+        <line x1="100" y1="49" x2="100" y2="128" />
         <line x1="92" y1="36" x2="64" y2="22" stroke="var(--svg-o)" />
         <line x1="88" y1="42" x2="60" y2="28" stroke="var(--svg-o)" />
         <line x1="108" y1="38" x2="138" y2="26" stroke="var(--svg-o)" />
@@ -991,20 +776,16 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 10. Phosphoenolpyruvate (PEP, open-chain C3)
   pep: () => `
     <svg viewBox="0 0 265 170" xmlns="http://www.w3.org/2000/svg" aria-label="fosfoenolpyruvát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <line x1="100" y1="44" x2="100" y2="84" />
-        <!-- C2=C3 double bond -->
-        <line x1="96" y1="90" x2="96" y2="128" stroke="var(--svg-hi)" stroke-width="2.8" />
-        <line x1="104" y1="90" x2="104" y2="128" stroke="var(--svg-hi)" stroke-width="2.8" />
-        <!-- C1 carboxylate -->
+        <line x1="100" y1="49" x2="100" y2="75" />
+        <line x1="96" y1="96" x2="96" y2="131" stroke="var(--svg-hi)" stroke-width="2.8" />
+        <line x1="104" y1="96" x2="104" y2="131" stroke="var(--svg-hi)" stroke-width="2.8" />
         <line x1="92" y1="36" x2="64" y2="22" stroke="var(--svg-o)" />
         <line x1="88" y1="42" x2="60" y2="28" stroke="var(--svg-o)" />
         <line x1="108" y1="38" x2="138" y2="26" stroke="var(--svg-o)" />
-        <!-- C2-OPO3 -->
-        <line x1="108" y1="86" x2="138" y2="86" stroke="var(--svg-p)" stroke-width="2.8" />
+        <line x1="109" y1="86" x2="138" y2="86" stroke="var(--svg-p)" stroke-width="2.8" />
       </g>
       <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
         <text x="52" y="26" fill="var(--svg-o)">O</text>
@@ -1017,16 +798,13 @@ const SVG_MOLS = {
       </g>
     </svg>`,
 
-  // 11. Pyruvate (open-chain C3)
   pyruvate: () => `
     <svg viewBox="0 0 240 165" xmlns="http://www.w3.org/2000/svg" aria-label="pyruvát">
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
-        <line x1="104" y1="44" x2="104" y2="128" />
-        <!-- C1 carboxylate -->
+        <line x1="104" y1="49" x2="104" y2="128" />
         <line x1="96" y1="36" x2="68" y2="22" stroke="var(--svg-o)" />
         <line x1="92" y1="42" x2="64" y2="28" stroke="var(--svg-o)" />
         <line x1="112" y1="38" x2="142" y2="26" stroke="var(--svg-o)" />
-        <!-- C2=O -->
         <line x1="112" y1="83" x2="148" y2="83" stroke="var(--svg-o)" stroke-width="2.4" />
         <line x1="112" y1="89" x2="148" y2="89" stroke="var(--svg-o)" stroke-width="2.4" />
       </g>
@@ -1042,9 +820,11 @@ const SVG_MOLS = {
     </svg>`
 };
 
-// ============================================================
-// DATA STRICTLY FROM NC STATE PRESSBOOKS (SECTION 29.5)
-// ============================================================
+function noteWithDetail(title, detail) {
+  return `${title}<ul class="sub-note"><li>${detail}</li></ul>`;
+}
+
+// === Data 10 kroků glykolýzy ===
 const STEPS = [
   {
     n: 1,
@@ -1064,7 +844,7 @@ const STEPS = [
     ],
     mechanism: "Glukóza je fosforylována na hydroxylové skupině na uhlíku C6 reakcí s ATP za katalýzy hexokinázy. Reakce vyžaduje ion Mg²⁺ jako kofaktor, který tvoří komplex se záporně nabitými kyslíky fosfátu.",
     notes: [
-      "Nevratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Rozštěpení koncového (γ-) fosfátu z ATP uvolní cca −30,5 kJ/mol, zatímco samotné navázání fosfátu na glukózu (vznik glukóza-6-fosfátu) vyžaduje jen asi +13,8 kJ/mol — celková energetická bilance je výrazně záporná, směr reakce je tedy výrazně posunutý doprava.</li></ul>",
+      noteWithDetail("Nevratný krok.", "Rozštěpení koncového (γ-) fosfátu z ATP uvolní cca −30,5 kJ/mol, zatímco samotné navázání fosfátu na glukózu (vznik glukóza-6-fosfátu) vyžaduje jen asi +13,8 kJ/mol — celková energetická bilance je výrazně záporná, směr reakce je tedy výrazně posunutý doprava."),
       "Fosforylace probíhá na C6 –OH skupině cyklické glukózy.",
       "Kofaktor Mg²⁺ komplexuje záporně nabité kyslíky fosfátové skupiny."
     ]
@@ -1085,7 +865,7 @@ const STEPS = [
     cofactors: [],
     mechanism: "Glukóza-6-fosfát je izomerována na fruktóza-6-fosfát otevřením poloacetalového kruhu (na otevřený řetězec) a následnou opětovnou cyklizací na α-anomer fruktóza-6-fosfátu.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Energetická bilance je téměř nulová (ΔG°' ≈ +1,7 kJ/mol), reakce proto probíhá blízko rovnováhy a její směr snadno určuje koncentrace substrátu a produktu.</li></ul>",
+      noteWithDetail("Vratný krok.", "Energetická bilance je téměř nulová (ΔG°' ≈ +1,7 kJ/mol), reakce proto probíhá blízko rovnováhy a její směr snadno určuje koncentrace substrátu a produktu."),
       "Společný meziprodukt: cis-enediol (HO–C=C–OH).",
       "Produktem kroku 2 je α-anomer fruktóza-6-fosfátu."
     ]
@@ -1104,12 +884,11 @@ const STEPS = [
     reactants: [{ key: "f6p_beta", cz: "Fruktóza-6-fosfát (β-anomer)", en: "β-fructose 6-phosphate" }],
     products: [{ key: "fbp_cyclic", cz: "Fruktóza-1,6-bisfosfát (FBP)", en: "β-fructose 1,6-bisphosphate" }],
     cofactors: [
-      { text: "ATP → ADP", cls: "" },
-      { text: "Mg²⁺ (kofaktor)", cls: "neutral" }
+      { text: "ATP → ADP", cls: "" }
     ],
     mechanism: "Fruktóza-6-fosfát je fosforylována pomocí ATP za katalýzy fosfofruktokinázy na fruktóza-1,6-bisfosfát (předpona bis- označuje dvě fosfátové skupiny). Mechanismus je obdobný kroku 1 a opět vyžaduje Mg²⁺.",
     notes: [
-      "Nevratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Stejně jako v kroku 1 uvolní štěpení ATP mnohem více energie (cca −30,5 kJ/mol), než kolik vyžaduje navázání fosfátu na C1 — celková energetická bilance je výrazně záporná (ΔG°' ≈ −14,2 kJ/mol), směr reakce je tedy výrazně posunutý doprava.</li></ul>",
+      noteWithDetail("Nevratný krok.", "Stejně jako v kroku 1 uvolní štěpení ATP mnohem více energie (cca −30,5 kJ/mol), než kolik vyžaduje navázání fosfátu na C1 — celková energetická bilance je výrazně záporná (ΔG°' ≈ −14,2 kJ/mol), směr reakce je tedy výrazně posunutý doprava."),
       "Předpona „bis-“ znamená dvě fosfátové skupiny (na C1 a C6).",
       "Molekula je připravena ke štěpení na dva 3uhlíkaté meziprodukty."
     ]
@@ -1119,8 +898,8 @@ const STEPS = [
     cat: "split",
     catLabel: "Přechod na necyklickou formu · Štěpení 6C → 2×3C",
     shortTag: "Štěpení",
-    typeCz: "Štěpení (retro-aldolová reakce)",
-    typeEn: "Cleavage (retro-aldol reaction)",
+    typeCz: "Štěpení",
+    typeEn: "Cleavage",
     enzymeCz: "Aldoláza",
     enzymeEn: "aldolase",
     reversible: true,
@@ -1133,7 +912,7 @@ const STEPS = [
     cofactors: [],
     mechanism: "Otevřená forma fruktóza-1,6-bisfosfátu se štěpí mezi C3 a C4 na dva 3uhlíkaté fragmenty: DHAP a GAP. Jde o retro-aldolovou reakci (opak aldolové reakce). Hydroxylová skupina na C4 se deprotonuje (vzniká karbonyl C=O v GAP), zatímco uhlík C3 přijme jiný proton (H⁺) z kyseliny — nejde tedy o přímý přeskok téhož vodíku z C4–OH na C3.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>V buňce se produkty (DHAP a GAP) ihned spotřebovávají v dalších krocích, takže jejich nízká koncentrace drží reakci blízko rovnováhy (ΔG ≈ 0) a směr snadno závisí na koncentracích látek.</li></ul>",
+      noteWithDetail("Vratný krok.", "V buňce se produkty (DHAP a GAP) ihned spotřebovávají v dalších krocích, takže jejich nízká koncentrace drží reakci blízko rovnováhy (ΔG ≈ 0) a směr snadno závisí na koncentracích látek."),
       "Štěpí se vazba C3–C4 a na C4 vzniká karbonyl C=O."
     ]
   },
@@ -1153,7 +932,7 @@ const STEPS = [
     cofactors: [],
     mechanism: "Dvoukrokově přes společný cis-enediolový meziprodukt dochází k přesunu dvou vodíků (DHAP → cis-enediol → GAP). Výsledkem kroků 4 a 5 jsou tak 2 molekuly GAP — kroky 6–10 proto probíhají dvakrát na jednu molekulu glukózy.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Energetický rozdíl mezi DHAP a GAP je malý (v buňce ΔG ≈ 0), takže reakce probíhá blízko rovnováhy a směrem k GAP ji táhne jeho průběžná spotřeba v dalším kroku.</li></ul>",
+      noteWithDetail("Vratný krok.", "Energetický rozdíl mezi DHAP a GAP je malý (v buňce ΔG ≈ 0), takže reakce probíhá blízko rovnováhy a směrem k GAP ji táhne jeho průběžná spotřeba v dalším kroku."),
       "Z 1 molekuly glukózy vstupují do kroku 6 dva ekvivalenty GAP."
     ]
   },
@@ -1171,15 +950,14 @@ const STEPS = [
     reactants: [{ key: "gap", cz: "Glyceraldehyd-3-fosfát (GAP)", en: "glyceraldehyde 3-phosphate" }],
     products: [{ key: "bpg13", cz: "1,3-Bisfosfoglycerát", en: "1,3-bisphosphoglycerate" }],
     cofactors: [
-      { text: "NAD⁺ → NADH", cls: "gain" },
-      { text: "+ Pᵢ (fosfátový ion)", cls: "" },
-      { text: "Cys –SH (enzym)", cls: "neutral" }
+      { text: "NAD⁺ → NADH + H⁺", cls: "" },
+      { text: "+ Pᵢ", cls: "hi" }
     ],
     mechanism: "Přeměna probíhá postupně přes meziprodukty navázané přímo na enzym (přes –SH skupinu cysteinu): GAP se naváže na enzym (hemithioacetal), pomocí NAD⁺ se zoxiduje (thioester) a nakonec fosfátový ion (Pᵢ) enzym uvolní za vzniku 1,3-bisfosfoglycerátu.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Energie uvolněná oxidací aldehydu vyrovnává energii potřebnou pro navázání fosfátu, takže v buňce probíhá reakce blízko rovnováhy (ΔG ≈ 0).</li></ul>",
+      noteWithDetail("Vratný krok.", "Energie uvolněná oxidací aldehydu vyrovnává energii potřebnou pro navázání fosfátu, takže v buňce probíhá reakce blízko rovnováhy (ΔG ≈ 0)."),
       "Meziprodukty na enzymu: hemithioacetal → thioester.",
-      "Produkt 1,3-bisfosfoglycerát je reaktivní smíšený anhydrid (acylfosfát).<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Smíšený anhydrid vzniká spojením dvou různých kyselin — zde karboxylové a fosforečné (vazba C(=O)–O–PO₃²⁻). Je velmi reaktivní, takže v dalším kroku snadno předá fosfát na ADP.</li></ul>"
+      noteWithDetail("Produkt 1,3-bisfosfoglycerát je reaktivní smíšený anhydrid (acylfosfát).", "Smíšený anhydrid vzniká spojením dvou různých kyselin — zde karboxylové a fosforečné (vazba C(=O)–O–PO₃²⁻). Je velmi reaktivní, takže v dalším kroku snadno předá fosfát na ADP.")
     ]
   },
   {
@@ -1196,12 +974,11 @@ const STEPS = [
     reactants: [{ key: "bpg13", cz: "1,3-Bisfosfoglycerát", en: "1,3-bisphosphoglycerate" }],
     products: [{ key: "pg3", cz: "3-Fosfoglycerát", en: "3-phosphoglycerate" }],
     cofactors: [
-      { text: "ADP → ATP", cls: "gain" },
-      { text: "Mg²⁺ (kofaktor)", cls: "neutral" }
+      { text: "ADP → ATP", cls: "" }
     ],
     mechanism: "Smíšený karboxylovo-fosforečný anhydrid reaguje s ADP nukleofilní substitucí na fosforu. Dochází k přenosu fosfátové skupiny na ADP za vzniku ATP a 3-fosfoglycerátu. Reakci katalyzuje fosfoglycerátkináza s kofaktorem Mg²⁺. Kroky 6 a 7 dohromady uskutečňují oxidaci aldehydu na karboxylovou kyselinu.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Část energie uvolněné rozštěpením 1,3-bisfosfoglycerátu se uloží do ATP a v buněčných podmínkách probíhá reakce blízko rovnováhy (ΔG ≈ 0), takže může běžet oběma směry.</li></ul>",
+      noteWithDetail("Vratný krok.", "Část energie uvolněné rozštěpením 1,3-bisfosfoglycerátu se uloží do ATP a v buněčných podmínkách probíhá reakce blízko rovnováhy (ΔG ≈ 0), takže může běžet oběma směry."),
       "První ze dvou kroků glykolýzy, ve kterých vzniká ATP (×2)."
     ]
   },
@@ -1221,7 +998,7 @@ const STEPS = [
     cofactors: [],
     mechanism: "Fosforylovaný histidin enzymu nejprve přenese svoji fosforylovou skupinu na kyslík C2 3-fosfoglycerátu (vzniká meziprodukt 2,3-bisfosfoglycerát). Tentýž histidin poté odebere původní fosforylovou skupinu z kyslíku C3, čímž vznikne 2-fosfoglycerát a regeneruje se fosforylovaný enzym.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Přesun fosfátové skupiny z C3 na C2 má minimální energetickou změnu (v buňce ΔG ≈ 0), reakce proto probíhá blízko rovnováhy.</li></ul>",
+      noteWithDetail("Vratný krok.", "Přesun fosfátové skupiny z C3 na C2 má minimální energetickou změnu (v buňce ΔG ≈ 0), reakce proto probíhá blízko rovnováhy."),
       "Přesun fosfátové skupiny z polohy C3 na C2.",
       "Probíhá přes meziprodukt 2,3-bisfosfoglycerát."
     ]
@@ -1231,8 +1008,8 @@ const STEPS = [
     cat: "open",
     catLabel: "3C · Výhradně necyklická forma",
     shortTag: "Dehydratace",
-    typeCz: "Dehydratace (E1cB)",
-    typeEn: "Dehydration (E1cB)",
+    typeCz: "Dehydratace",
+    typeEn: "Dehydration",
     enzymeCz: "Enoláza",
     enzymeEn: "enolase",
     reversible: true,
@@ -1240,11 +1017,11 @@ const STEPS = [
     reactants: [{ key: "pg2", cz: "2-Fosfoglycerát", en: "2-phosphoglycerate" }],
     products: [{ key: "pep", cz: "Fosfoenolpyruvát (PEP)", en: "phosphoenolpyruvate (PEP)" }],
     cofactors: [
-      { text: "− H₂O", cls: "" }
+      { text: "− H₂O", cls: "out" }
     ],
     mechanism: "2-Fosfoglycerát podléhá dehydrataci (odštěpení molekuly vody) za katalýzy enolázy, čímž vzniká fosfoenolpyruvát (PEP) a H₂O.",
     notes: [
-      "Vratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Energetická bilance dehydratace je velmi malá (ΔG°' ≈ +1,7 kJ/mol), reakce proto probíhá blízko rovnováhy a snadno běží oběma směry.</li></ul>",
+      noteWithDetail("Vratný krok.", "Energetická bilance dehydratace je velmi malá (ΔG°' ≈ +1,7 kJ/mol), reakce proto probíhá blízko rovnováhy a snadno běží oběma směry."),
       "Dochází k eliminaci vody.",
       "Dva ionty Mg²⁺ neutralizují záporné náboje substrátu."
     ]
@@ -1263,38 +1040,66 @@ const STEPS = [
     reactants: [{ key: "pep", cz: "Fosfoenolpyruvát (PEP)", en: "phosphoenolpyruvate (PEP)" }],
     products: [{ key: "pyruvate", cz: "Pyruvát", en: "pyruvate (CH₃COCO₂⁻)" }],
     cofactors: [
-      { text: "ADP → ATP", cls: "gain" }
+      { text: "ADP → ATP", cls: "" }
     ],
     mechanism: "Přenos fosforylové skupiny z PEP na ADP vytváří ATP a enolpyruvát, který tautomerizuje na pyruvát. Reakci katalyzuje pyruvátkináza a vyžaduje přítomnost molekuly fruktóza-1,6-bisfosfátu (FBP — slouží jako aktivátor enzymu, tj. signál z dřívějšího kroku, že glykolýza běží) a 2 ekvivalentů Mg²⁺ (jeden Mg²⁺ koordinuje ADP, druhý zvyšuje kyselost molekuly vody potřebné k protonaci enolátového iontu).",
     notes: [
-      "Nevratný krok.<ul style='margin-top:4px;color:var(--muted);font-size:0.84rem'><li>Odštěpení fosfátu z PEP a následná přeměna nestabilního enolpyruvátu na mnohem stabilnější pyruvát uvolní velké množství energie (ΔG°' ≈ −31,4 kJ/mol), směr reakce je tedy výrazně posunutý doprava.</li></ul>",
+      noteWithDetail("Nevratný krok.", "Odštěpení fosfátu z PEP a následná přeměna nestabilního enolpyruvátu na mnohem stabilnější pyruvát uvolní velké množství energie (ΔG°' ≈ −31,4 kJ/mol), směr reakce je tedy výrazně posunutý doprava."),
       "Druhý ze dvou kroků glykolýzy, ve kterých vzniká ATP (×2).",
       "Meziprodukt enolpyruvát tautomerizuje na konečný pyruvát."
     ]
   }
 ];
 
-// ============================================================
-// STATE & NAVIGATION
-// ============================================================
-let currentStep = 0;
+const UNIQUE_MOLS = [
+  { key: "glucose", cz: "α-D-Glukóza" },
+  { key: "g6p", cz: "Glukóza-6-fosfát" },
+  { key: "f6p_alpha", cz: "Fruktóza-6-fosfát (α-anomer)" },
+  { key: "fbp_cyclic", cz: "Fruktóza-1,6-bisfosfát (cyklická)" },
+  { key: "fbp_open", cz: "Fruktóza-1,6-bisfosfát (otevřená)" },
+  { key: "dhap", cz: "Dihydroxyacetonfosfát (DHAP)" },
+  { key: "gap", cz: "Glyceraldehyd-3-fosfát (GAP)" },
+  { key: "bpg13", cz: "1,3-Bisfosfoglycerát" },
+  { key: "pg3", cz: "3-Fosfoglycerát" },
+  { key: "pg2", cz: "2-Fosfoglycerát" },
+  { key: "pep", cz: "Fosfoenolpyruvát (PEP)" },
+  { key: "pyruvate", cz: "Pyruvát" }
+];
 
-// Theme toggle
+// === Stav aplikace ===
+let currentStep = 0;
+let quizState = { mode: "mixed", questions: [], idx: 0, score: 0, answered: false };
+
+// === Přepínání motivu a záložek ===
 document.getElementById("themeToggle").addEventListener("click", () => {
   document.body.classList.toggle("light");
 });
 
-// ============================================================
-// VIEW 1: STEP-BY-STEP GUIDE
-// ============================================================
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "quiz" && quizState.questions.length === 0) {
+      startQuiz(quizState.mode);
+    }
+  });
+});
+
+// === Průvodce (kroky 1–10) ===
 function renderStepper() {
   const el = document.getElementById("stepper");
-  el.innerHTML = STEPS.map((s, i) => `
-    <button class="step-chip cat-${s.cat} ${i === currentStep ? "active" : ""}" data-idx="${i}">
-      <span class="num">${s.n}${s.mult === 2 ? " ×2" : ""}</span>
-      <span class="tag">${s.shortTag}</span>
-    </button>
-  `).join("");
+  el.innerHTML = STEPS.map((s, i) => {
+    const activeCls = i === currentStep ? "active" : "";
+    const multText = s.mult === 2 ? " ×2" : "";
+    return `
+      <button class="step-chip cat-${s.cat} ${activeCls}" data-idx="${i}">
+        <span class="num">${s.n}${multText}</span>
+        <span class="tag">${s.shortTag}</span>
+      </button>`;
+  }).join("");
+
   el.querySelectorAll(".step-chip").forEach(ch => {
     ch.addEventListener("click", () => {
       currentStep = Number(ch.dataset.idx);
@@ -1304,34 +1109,95 @@ function renderStepper() {
 }
 
 function renderMolList(list) {
-  const isDual = list.length > 1;
-  return `
-    <div class="mol-box ${isDual ? "dual" : ""}">
-      ${list.map((m, idx) => `
-        ${idx > 0 ? '<div style="font-weight:800;font-size:1.2rem;color:var(--accent)">+</div>' : ''}
-        <div class="mol-svg-wrap">${SVG_MOLS[m.key](m.hi || "")}</div>
-        <div class="mol-name">${m.cz}</div>
-        <div class="mol-en">(${m.en})</div>
-        ${m.sub ? `<div class="mol-subnote">${m.sub}</div>` : ''}
-      `).join("")}
-    </div>
-  `;
+  const dualCls = list.length > 1 ? "dual" : "";
+  const items = list.map((m, idx) => {
+    const plus = idx > 0 ? '<div style="font-weight:800;font-size:1.2rem;color:var(--accent)">+</div>' : "";
+    const sub = m.sub ? `<div class="mol-subnote">${m.sub}</div>` : "";
+    return `
+      ${plus}
+      <div class="mol-svg-wrap">${SVG_MOLS[m.key](m.hi || "")}</div>
+      <div class="mol-name">${m.cz}</div>
+      <div class="mol-en">(${m.en})</div>
+      ${sub}`;
+  }).join("");
+  return `<div class="mol-box ${dualCls}">${items}</div>`;
 }
 
-function renderArrowSvg(reversible) {
-  if (reversible) {
-    return `
-      <svg class="arrow-svg" viewBox="0 0 130 36" xmlns="http://www.w3.org/2000/svg">
-        <line x1="12" y1="13" x2="112" y2="13" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>
-        <polyline points="103,6 115,13 103,13" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"/>
-        <line x1="18" y1="23" x2="118" y2="23" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/>
-        <polyline points="27,30 15,23 27,23" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linejoin="round"/>
-      </svg>`;
-  }
+function makeMarker(id, colorVar) {
   return `
-    <svg class="arrow-svg" viewBox="0 0 130 36" xmlns="http://www.w3.org/2000/svg">
-      <line x1="12" y1="18" x2="112" y2="18" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
-      <polyline points="102,10 116,18 102,26" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+    <marker id="${id}" viewBox="0 0 12 10" refX="2.5" refY="5" markerWidth="18" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0,0.6 L 11,5 L 0,9.4 L 2.6,5 Z" fill="var(${colorVar})"/>
+    </marker>`;
+}
+
+function makePill(cx, cyText, text, colorVar, bgVar, fontSize) {
+  const w = Math.max(42, Math.round(text.length * (fontSize * 0.62) + 18));
+  return `
+    <rect x="${cx - w / 2}" y="${cyText - 15}" width="${w}" height="22" rx="11" fill="var(${bgVar})" stroke="var(${colorVar})" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="${cx}" y="${cyText}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="${fontSize}" font-weight="700" fill="var(${colorVar})">${text}</text>`;
+}
+
+function renderArrowSvg(s) {
+  const pairItem = s.cofactors.find(c => c.cls === "" || c.cls === "gain");
+  const inItem = s.cofactors.find(c => c.cls === "hi");
+  const outItem = s.cofactors.find(c => c.cls === "out");
+
+  const cy = pairItem ? 66 : 22;
+  let bottomSpace = 22;
+  if (inItem || outItem) bottomSpace = 76;
+  else if (s.reversible) bottomSpace = 28;
+  const h = cy + bottomSpace;
+  const uid = "s" + s.n;
+
+  const defs = `
+    <defs>
+      ${makeMarker("mk-main-" + uid, "--accent")}
+      ${makeMarker("mk-amber-" + uid, "--amber")}
+      ${makeMarker("mk-in-" + uid, "--emerald")}
+      ${makeMarker("mk-out-" + uid, "--rose")}
+    </defs>`;
+
+  let mainArrow;
+  if (s.reversible) {
+    mainArrow = `
+      <path d="M 222,${cy + 13} L 14,${cy + 13} L 32,${cy + 23}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" opacity="0.42"/>
+      <path d="M 14,${cy} L 222,${cy} L 204,${cy - 10}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="miter"/>`;
+  } else {
+    mainArrow = `<line x1="14" y1="${cy}" x2="207" y2="${cy}" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="butt" marker-end="url(#mk-main-${uid})"/>`;
+  }
+
+  let topArc = "";
+  if (pairItem) {
+    topArc = `
+      <path d="M 24,16 Q 120,104 205,22" fill="none" stroke="var(--amber)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-amber-${uid})"/>
+      ${makePill(120, 30, pairItem.text, "--amber", "--amber-soft", 11.2)}`;
+  }
+
+  let inCurve = "";
+  if (inItem) {
+    const label = inItem.text.replace(/^\+\s*/, "");
+    const labelX = outItem ? 78 : 96;
+    inCurve = `
+      <path d="M 34,${cy + 64} Q 52,${cy} 102,${cy}" fill="none" stroke="var(--emerald)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-in-${uid})"/>
+      ${makePill(labelX, cy + 56, label, "--emerald", "--emerald-soft", 11.5)}`;
+  }
+
+  let outCurve = "";
+  if (outItem) {
+    const label = outItem.text.replace(/^−\s*/, "");
+    const labelX = inItem ? 166 : 150;
+    outCurve = `
+      <path d="M 126,${cy} Q 186,${cy} 202,${cy + 46}" fill="none" stroke="var(--rose)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-out-${uid})"/>
+      ${makePill(labelX, cy + 56, label, "--rose", "--rose-soft", 11.5)}`;
+  }
+
+  return `
+    <svg class="arrow-svg" viewBox="0 0 240 ${h}" shape-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg">
+      ${defs}
+      ${topArc}
+      ${mainArrow}
+      ${inCurve}
+      ${outCurve}
     </svg>`;
 }
 
@@ -1342,12 +1208,18 @@ function highlightEnzyme(name) {
 function renderGuide() {
   renderStepper();
   const s = STEPS[currentStep];
-  const card = document.getElementById("stageCard");
-  card.innerHTML = `
+
+  let badgeClass = "";
+  if (s.cat === "split") badgeClass = "split";
+  else if (s.cat === "open") badgeClass = "open";
+
+  const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+
+  document.getElementById("stageCard").innerHTML = `
     <div class="stage-header">
       <div class="stage-title">
-        <span class="step-badge ${s.cat === 'split' ? 'split' : s.cat === 'open' ? 'open' : ''}">Krok ${s.n} / 10</span>
-        ${s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : ''}
+        <span class="step-badge ${badgeClass}">Krok ${s.n} / 10</span>
+        ${multBadge}
         <h2>${s.typeCz} <span style="color:var(--muted);font-weight:500;font-size:0.95rem">(${s.typeEn})</span></h2>
       </div>
       <span class="form-badge">${s.catLabel}</span>
@@ -1360,18 +1232,9 @@ function renderGuide() {
           ${highlightEnzyme(s.enzymeCz)}
           <span class="en">(${s.enzymeEn})</span>
         </div>
-        ${renderArrowSvg(s.reversible)}
-        ${s.cofactors.length ? `<div class="cofactor-pills">${s.cofactors.map(c => `<span class="cof-badge ${c.cls}">${c.text}</span>`).join("")}</div>` : ""}
+        ${renderArrowSvg(s)}
       </div>
       ${renderMolList(s.products)}
-    </div>
-
-    <div class="controls">
-      <div class="btn-group">
-        <button class="btn" id="btnPrev" ${currentStep === 0 ? "disabled" : ""}>← Předchozí</button>
-        <button class="btn primary" id="btnNext" ${currentStep === STEPS.length - 1 ? "disabled" : ""}>Další →</button>
-      </div>
-      <div class="kbd-hint">Tip: k posunu můžeš použít i šipky ← / → na klávesnici</div>
     </div>
 
     <div class="mech-grid">
@@ -1383,27 +1246,155 @@ function renderGuide() {
         <h3>Klíčové body</h3>
         <ul>${s.notes.map(n => `<li>${n}</li>`).join("")}</ul>
       </div>
-    </div>
-  `;
+    </div>`;
 
-  document.getElementById("btnPrev").addEventListener("click", () => {
-    if (currentStep > 0) { currentStep--; renderGuide(); }
-  });
-  document.getElementById("btnNext").addEventListener("click", () => {
-    if (currentStep < STEPS.length - 1) { currentStep++; renderGuide(); }
+  document.getElementById("btnPrev").disabled = currentStep === 0;
+  document.getElementById("btnNext").disabled = currentStep === STEPS.length - 1;
+}
+
+function moveStep(delta) {
+  const next = currentStep + delta;
+  if (next >= 0 && next < STEPS.length) {
+    currentStep = next;
+    renderGuide();
+  }
+}
+
+document.getElementById("btnPrev").addEventListener("click", () => moveStep(-1));
+document.getElementById("btnNext").addEventListener("click", () => moveStep(1));
+
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("view-guide").classList.contains("active")) return;
+  if (e.key === "ArrowRight") moveStep(1);
+  else if (e.key === "ArrowLeft") moveStep(-1);
+});
+
+// === Kvíz ABCD ===
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildEnzymeQuestions() {
+  return STEPS.map(s => {
+    const distractors = shuffle(STEPS.filter(x => x.n !== s.n)).slice(0, 3);
+    const opts = shuffle([s, ...distractors]);
+    return {
+      q: `Který enzym katalyzuje krok ${s.n} (${s.typeCz})?`,
+      visual: `
+        ${SVG_MOLS[s.reactants[0].key](s.reactants[0].hi || "")}
+        <div style="font-size:1.7rem;font-weight:800;color:var(--accent)">→</div>
+        ${SVG_MOLS[s.products[0].key]()}`,
+      options: opts.map(o => o.enzymeCz),
+      correct: opts.findIndex(o => o.n === s.n),
+      explain: `Krok ${s.n} katalyzuje ${s.enzymeCz}: ${s.reactants[0].cz} → ${s.products.map(p => p.cz).join(" + ")}.`
+    };
   });
 }
 
-document.addEventListener("keydown", (e) => {
-  if (!document.getElementById("view-guide").classList.contains("active")) return;
-  if (e.key === "ArrowRight" && currentStep < STEPS.length - 1) {
-    currentStep++; renderGuide();
-  } else if (e.key === "ArrowLeft" && currentStep > 0) {
-    currentStep--; renderGuide();
+function buildStructureQuestions() {
+  return UNIQUE_MOLS.map(m => {
+    const distractors = shuffle(UNIQUE_MOLS.filter(x => x.key !== m.key)).slice(0, 3);
+    const opts = shuffle([m, ...distractors]);
+    return {
+      q: "Který meziprodukt glykolýzy je zobrazen na tomto strukturním vzorci?",
+      visual: SVG_MOLS[m.key](),
+      options: opts.map(o => o.cz),
+      correct: opts.findIndex(o => o.key === m.key),
+      explain: `Správně: ${m.cz}.`
+    };
+  });
+}
+
+function startQuiz(mode) {
+  let pool;
+  if (mode === "enzyme") pool = shuffle(buildEnzymeQuestions());
+  else if (mode === "structure") pool = shuffle(buildStructureQuestions()).slice(0, 10);
+  else pool = shuffle([...buildEnzymeQuestions(), ...buildStructureQuestions()]).slice(0, 10);
+
+  quizState = { mode, questions: pool, idx: 0, score: 0, answered: false };
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const card = document.getElementById("quizCard");
+  const total = quizState.questions.length;
+  document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
+
+  if (quizState.idx >= total) {
+    document.getElementById("qProgress").textContent = `Hotovo (${total} / ${total})`;
+    const pct = Math.round((quizState.score / total) * 100);
+    const msg = pct >= 80 ? "Výborně! Glykolýzu máš pevně v ruce." : "Zkus si projít průvodce a dát si kvíz znovu.";
+    card.innerHTML = `
+      <div style="text-align:center;padding:24px 10px">
+        <h2 style="margin:0 0 8px;font-size:1.5rem">Výsledek kvízu: ${quizState.score} / ${total} (${pct} %)</h2>
+        <p style="color:var(--muted);margin-bottom:20px">${msg}</p>
+        <button class="btn primary" onclick="startQuiz('${quizState.mode}')">Spustit znovu</button>
+      </div>`;
+    return;
   }
+
+  document.getElementById("qProgress").textContent = `Otázka ${quizState.idx + 1} / ${total}`;
+  const item = quizState.questions[quizState.idx];
+  const visualHtml = item.visual ? `<div class="quiz-visual">${item.visual}</div>` : "";
+  const optionsHtml = item.options
+    .map((opt, i) => `<button class="opt-btn" data-i="${i}">${String.fromCharCode(65 + i)}) ${opt}</button>`)
+    .join("");
+
+  card.innerHTML = `
+    <p class="quiz-q">${item.q}</p>
+    ${visualHtml}
+    <div class="quiz-options">${optionsHtml}</div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="btn primary" id="btnNextQ" style="display:none">Další otázka →</button>
+    </div>`;
+
+  card.querySelectorAll(".opt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const chosen = Number(btn.dataset.i);
+      const isRight = chosen === item.correct;
+      if (isRight) quizState.score++;
+      document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
+
+      card.querySelectorAll(".opt-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correct) b.classList.add("correct");
+        else if (i === chosen) b.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("qFeedback");
+      fb.innerHTML = `<strong>${isRight ? "✓ Správně!" : "✗ Špatně."}</strong> ${item.explain}`;
+      fb.style.borderLeftColor = isRight ? "var(--emerald)" : "var(--rose)";
+      fb.classList.add("show");
+      document.getElementById("btnNextQ").style.display = "inline-block";
+    });
+  });
+
+  document.getElementById("btnNextQ").addEventListener("click", () => {
+    quizState.idx++;
+    quizState.answered = false;
+    renderQuiz();
+  });
+}
+
+document.querySelectorAll(".quiz-mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".quiz-mode-btn").forEach(b => b.classList.remove("primary"));
+    btn.classList.add("primary");
+    startQuiz(btn.dataset.mode);
+  });
 });
 
-// Init
+document.getElementById("btnRestartQuiz").addEventListener("click", () => startQuiz(quizState.mode));
+
 renderGuide();
 </script>
 </body>

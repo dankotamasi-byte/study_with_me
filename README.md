@@ -4,4 +4,5 @@
 
 ## Published Pages
 
-- **Glycolysis (10-Step Guide):** [Open interactive guide](https://dankotamasi-byte.github.io/study_with_me/glykolyza/pruvodce_glykolyzy.html) ([folder](./glykolyza/))
+- **Glycolysis (10-Step Trainer & Quiz):** [Open interactive trainer](https://dankotamasi-byte.github.io/study_with_me/glykolyza/pruvodce_glykolyzy.html) ([folder](./glykolyza/))
+- **Gluconeogenesis (11-Step Trainer & Quiz):** [Open interactive trainer](https://dankotamasi-byte.github.io/study_with_me/glukoneogeneze/glukoneogeneze.html) ([folder](./glukoneogeneze/))
