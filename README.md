@@ -1,6 +1,7 @@
 # study_with_me
-- I use AI to build interactive quiz and study materials
 
-## Publikované stránky
+- I use AI to build interactive quizzes and study materials.
 
-- **Glykolýza (10 kroků):** [Otevřít průvodce](https://dankotamasi-byte.github.io/study_with_me/glykolyza/pruvodce_glykolyzy.html) ([složka](./glykolyza/))
+## Published Pages
+
+- **Glycolysis (10-Step Guide):** [Open interactive guide](https://dankotamasi-byte.github.io/study_with_me/glykolyza/pruvodce_glykolyzy.html) ([folder](./glykolyza/))
