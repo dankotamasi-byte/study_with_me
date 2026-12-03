@@ -1358,7 +1358,7 @@ function renderGuide() {
       <div class="arrow-col">
         <div class="enzyme-pill">
           ${highlightEnzyme(s.enzymeCz)}
-          <span class="en">(${highlightEnzyme(s.enzymeEn)})</span>
+          <span class="en">(${s.enzymeEn})</span>
         </div>
         ${renderArrowSvg(s.reversible)}
         ${s.cofactors.length ? `<div class="cofactor-pills">${s.cofactors.map(c => `<span class="cof-badge ${c.cls}">${c.text}</span>`).join("")}</div>` : ""}
