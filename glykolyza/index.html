@@ -340,6 +340,10 @@
     color: var(--muted);
     margin-top: 2px;
   }
+  .enz-type {
+    color: var(--rose);
+    font-weight: 800;
+  }
   .arrow-svg {
     width: 130px;
     height: 36px;
@@ -1331,6 +1335,10 @@ function renderArrowSvg(reversible) {
     </svg>`;
 }
 
+function highlightEnzyme(name) {
+  return name.replace(/(kináza|izomeráza|dehydrogenáza|mutáza|aldoláza|enoláza|kinase|isomerase|dehydrogenase|mutase|aldolase|enolase)$/i, '<span class="enz-type">$1</span>');
+}
+
 function renderGuide() {
   renderStepper();
   const s = STEPS[currentStep];
@@ -1349,8 +1357,8 @@ function renderGuide() {
       ${renderMolList(s.reactants)}
       <div class="arrow-col">
         <div class="enzyme-pill">
-          ${s.enzymeCz}
-          <span class="en">(${s.enzymeEn})</span>
+          ${highlightEnzyme(s.enzymeCz)}
+          <span class="en">(${highlightEnzyme(s.enzymeEn)})</span>
         </div>
         ${renderArrowSvg(s.reversible)}
         ${s.cofactors.length ? `<div class="cofactor-pills">${s.cofactors.map(c => `<span class="cof-badge ${c.cls}">${c.text}</span>`).join("")}</div>` : ""}
