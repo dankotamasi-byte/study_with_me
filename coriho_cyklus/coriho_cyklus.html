@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coriho cyklus – Interaktivní trenažér</title>
+<style>
+  :root {
+    --bg: #0f131a;
+    --surface: #171c26;
+    --surface-2: #1f2634;
+    --border: #2c3548;
+    --text: #e8edf5;
+    --muted: #96a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.15);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.15);
+    --svg-bond: #dce5f2;
+    --svg-text: #eef3fa;
+    --svg-o: #fb7185;
+    --svg-p: #f59e0b;
+    --svg-hi: #38bdf8;
+    --svg-cut: #fb7185;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  body.light {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --border: #d5deeb;
+    --text: #141b29;
+    --muted: #56647a;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.14);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.13);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.12);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.12);
+    --svg-bond: #233044;
+    --svg-text: #141b29;
+    --svg-o: #dc2626;
+    --svg-p: #b45309;
+    --svg-hi: #0284c7;
+    --svg-cut: #e11d48;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .brand a { color: var(--accent); text-decoration: none; }
+  .brand a:hover { text-decoration: underline; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes stepSwap {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Intro Banner */
+  .intro-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+  }
+  .intro-banner strong.intro-title {
+    color: var(--accent);
+    display: inline-block;
+    margin-right: 6px;
+  }
+
+  /* Phase Legend */
+  .phase-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 0.8rem;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot-muscle { background: var(--accent); }
+  .dot-blood { background: var(--rose); }
+  .dot-liver { background: var(--emerald); }
+
+  /* Cycle Overview Diagram */
+  .cycle-map-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .cycle-map-card svg {
+    width: 100%;
+    max-height: 195px;
+    display: block;
+  }
+  .cycle-node {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .cycle-node:hover { opacity: 0.9; }
+
+  /* Stepper Bar */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .step-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.18s ease;
+  }
+  .step-chip:hover { border-color: var(--accent); color: var(--text); }
+  .step-chip .num { display: block; font-weight: 700; font-size: 0.95rem; }
+  .step-chip .tag { display: block; font-size: 0.7rem; margin-top: 2px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-chip.cat-muscle { border-top: 3px solid var(--accent); }
+  .step-chip.cat-blood { border-top: 3px solid var(--rose); }
+  .step-chip.cat-liver { border-top: 3px solid var(--emerald); }
+  .step-chip.active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--accent);
+    transform: translateY(-2px);
+  }
+  .step-chip.active.cat-blood { box-shadow: 0 0 0 2px var(--rose); }
+  .step-chip.active.cat-liver { box-shadow: 0 0 0 2px var(--emerald); }
+
+  /* Stage Card */
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .step-badge {
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .step-badge.blood { background: var(--rose-soft); color: var(--rose); }
+  .step-badge.liver { background: var(--emerald-soft); color: var(--emerald); }
+  .mult-badge {
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--violet-soft);
+    color: var(--violet);
+  }
+  .stage-title h2 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .form-badge {
+    font-size: 0.78rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Reaction Canvas */
+  .reaction-stage {
+    display: grid;
+    grid-template-columns: 1fr minmax(230px, 270px) 1fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 290px;
+    animation: stepSwap 0.3s ease;
+  }
+  .mol-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 270px;
+  }
+  .mol-svg-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .mol-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  .mol-name {
+    margin-top: 8px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.96rem;
+  }
+  .mol-en {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 500;
+    text-align: center;
+  }
+  .mol-subnote {
+    margin-top: 4px;
+    font-size: 0.76rem;
+    color: var(--amber);
+    text-align: center;
+  }
+
+  .arrow-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .enzyme-pill {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    width: 100%;
+  }
+  .enzyme-pill.blood {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+  }
+  .enzyme-pill.liver {
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
+  }
+  .enzyme-pill .en {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .arrow-svg {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    display: block;
+  }
+  .rev-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .rev-badge.rev {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+  .rev-badge.irrev {
+    background: var(--rose-soft);
+    color: var(--rose);
+    border-color: rgba(251, 113, 133, 0.4);
+  }
+  .rev-badge.trans {
+    background: var(--surface-2);
+    color: var(--muted);
+    border-color: var(--border);
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .kbd-hint { font-size: 0.78rem; color: var(--muted); }
+
+  /* Mechanism Details */
+  .mech-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1.2fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .info-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .info-panel h3 {
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .info-panel p { margin: 0; font-size: 0.91rem; }
+  .info-panel ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+  .info-panel li { margin-bottom: 5px; }
+  .info-panel ul ul { margin-top: 4px; color: var(--muted); }
+
+  .summary-bar {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.88rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eq-code {
+    font-family: Consolas, 'Courier New', monospace;
+    background: var(--surface-2);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  /* Quiz */
+  .quiz-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .quiz-stats {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .quiz-q {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0 0 16px;
+  }
+  .quiz-visual {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    min-height: 150px;
+  }
+  .quiz-visual svg { max-width: 240px; height: auto; }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .opt-btn.correct { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .opt-btn.wrong { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .opt-btn:disabled { cursor: default; }
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border-left: 4px solid var(--accent);
+    font-size: 0.9rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; animation: fadeIn 0.2s ease; }
+
+  @media (max-width: 900px) {
+    .stepper { grid-template-columns: repeat(3, 1fr); }
+    .reaction-stage { grid-template-columns: 1fr; }
+    .mech-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Coriho cyklus – Interaktivní trenažér (6 kroků)</h1>
+    <p>Zdroje:
+      <a href="https://chem.libretexts.org/Courses/Brevard_College/CHE_301_Biochemistry/08%3A_Metabolism_of_carbohydrates/8.10%3A_Cori_Cycle" target="_blank" rel="noopener">Chemistry LibreTexts – 8.10 Cori Cycle</a> ·
+      <a href="https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology/Basic_Cell_and_Molecular_Biology_(Bergtrom)/06%3A_Glycolysis_the_Krebs_Cycle_and_the_Atkins_Diet/6.04%3A_Gluconeogenesis" target="_blank" rel="noopener">Biology LibreTexts – 6.04 Gluconeogenesis</a>
+    </p>
+  </div>
+
+  <div class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="guide">1. Průvodce (1–6)</button>
+    <button class="tab-btn" data-tab="quiz">2. Kvíz ABCD</button>
+  </div>
+
+  <button class="theme-btn" id="themeToggle" title="Přepnout světlý / tmavý režim">☀️ / 🌙</button>
+</header>
+
+<main>
+  <!-- VIEW 1: STEP-BY-STEP GUIDE -->
+  <section id="view-guide" class="view active">
+    <div class="intro-banner">
+      <strong class="intro-title">Co je Coriho cyklus?</strong>
+      Jde o metabolické <strong>propojení anaerobní glykolýzy ve svalu</strong> (a erytrocytech) s <strong>glukoneogenezí v játrech</strong> přes krevní oběh — <strong>součástí Coriho cyklu je tedy glykolýza i glukoneogeneze</strong>. Při nedostatku kyslíku sval rychle získá ATP rozkladem glukózy na laktát; laktát putuje krví do jater, která ho přemění zpět na glukózu a pošlou ji krví zpět do svalu — tím se energetická zátěž recyklace přesune na játra.
+    </div>
+
+    <div class="phase-legend">
+      <span class="phase-pill"><span class="dot dot-muscle"></span>Kroky 1–2: Kosterní sval (anaerobní glykolýza &amp; tvorba laktátu)</span>
+      <span class="phase-pill"><span class="dot dot-blood"></span>Krok 3 &amp; 6: Krevní oběh (transport laktátu a glukózy mezi orgány)</span>
+      <span class="phase-pill"><span class="dot dot-liver"></span>Kroky 4–5: Játra (oxidace laktátu &amp; glukoneogeneze)</span>
+    </div>
+
+    <div class="cycle-map-card" id="cycleMap"></div>
+
+    <div class="stage-card" id="stageCard"></div>
+
+    <div class="summary-bar">
+      <div><strong>Celková energetická bilance Coriho cyklu (1 otočka):</strong></div>
+      <div class="eq-code">Sval: +2 ATP | Játra: −6 ATP/GTP (4 ATP + 2 GTP) ⇒ Čistá cena cyklu: −4 ATP</div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: QUIZ ABCD -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-header">
+      <div class="btn-group">
+        <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
+        <button class="btn quiz-mode-btn" data-mode="organs">Orgány &amp; kroky</button>
+        <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
+        <button class="btn quiz-mode-btn" data-mode="energy">Energetika &amp; význam</button>
+      </div>
+      <div class="quiz-stats">
+        <span id="qProgress">Otázka 1 / 10</span>
+        <span style="color:var(--emerald)" id="qScore">Skóre: 0</span>
+        <button class="btn" id="btnRestartQuiz">Nový kvíz</button>
+      </div>
+    </div>
+    <div class="quiz-card" id="quizCard"></div>
+  </section>
+</main>
+
+<script>
+// ============================================================
+// PURE SVG STRUCTURAL FORMULAS
+// ============================================================
+const SVG_MOLS = {
+  // alpha-D-Glucose (Haworth pyranose, without ring H)
+  glucose: (badge = "") => `
+    <svg viewBox="0 0 260 205" xmlns="http://www.w3.org/2000/svg" aria-label="alfa-D-glukóza">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="62,115 92,148 168,148 198,115 168,82 92,82" />
+        <line x1="92" y1="148" x2="168" y2="148" stroke-width="3.6" />
+        <line x1="198" y1="115" x2="198" y2="152" />
+        <line x1="168" y1="148" x2="168" y2="177" />
+        <line x1="92" y1="148" x2="92" y2="119" />
+        <line x1="62" y1="115" x2="62" y2="152" />
+        <line x1="92" y1="82" x2="92" y2="45" />
+      </g>
+      <rect x="157" y="71" width="22" height="22" rx="4" fill="var(--surface-2)" />
+      <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="168" y="87" fill="var(--svg-o)">O</text>
+        <text x="94" y="36">CH₂OH</text>
+        <text x="200" y="168" fill="var(--svg-o)">OH</text>
+        <text x="168" y="193" fill="var(--svg-o)">OH</text>
+        <text x="92" y="113" fill="var(--svg-o)">OH</text>
+        <text x="62" y="168" fill="var(--svg-o)">OH</text>
+        ${badge ? `<rect x="168" y="10" width="84" height="24" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/><text x="210" y="26" font-size="11.5" fill="var(--accent)">${badge}</text>` : ''}
+      </g>
+    </svg>`,
+
+  // Pyruvate (open-chain C3, CH3-CO-COO-)
+  pyruvate: (hi = "") => `
+    <svg viewBox="0 0 245 185" xmlns="http://www.w3.org/2000/svg" aria-label="pyruvát">
+      ${hi === 'c2' ? '<rect x="98" y="79" width="88" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--svg-hi)" stroke-width="1.5"/>' : ''}
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <!-- C1-C2 and C2-C3 segments (never crossing atom letters) -->
+        <line x1="115" y1="59" x2="115" y2="83" />
+        <line x1="115" y1="106" x2="115" y2="144" />
+        <!-- C1 carboxylate -->
+        <line x1="107" y1="41" x2="82" y2="26" stroke="var(--svg-o)" />
+        <line x1="104" y1="46" x2="79" y2="31" stroke="var(--svg-o)" />
+        <line x1="123" y1="43" x2="148" y2="28" stroke="var(--svg-o)" />
+        <!-- C2=O keto group -->
+        <line x1="125" y1="92" x2="160" y2="92" stroke="${hi === 'c2' ? 'var(--svg-hi)' : 'var(--svg-o)'}" stroke-width="${hi === 'c2' ? '2.6' : '2.2'}" />
+        <line x1="125" y1="98" x2="160" y2="98" stroke="${hi === 'c2' ? 'var(--svg-hi)' : 'var(--svg-o)'}" stroke-width="${hi === 'c2' ? '2.6' : '2.2'}" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <!-- C1 -->
+        <text x="69" y="28" fill="var(--svg-o)">O</text>
+        <text x="162" y="28" fill="var(--svg-o)">O⁻</text>
+        <text x="115" y="53">C</text>
+        <!-- C2 -->
+        <text x="115" y="100" fill="${hi === 'c2' ? 'var(--svg-hi)' : 'var(--svg-text)'}">C</text>
+        <text x="172" y="100" fill="${hi === 'c2' ? 'var(--svg-hi)' : 'var(--svg-o)'}">O</text>
+        <!-- C3 -->
+        <text x="115" y="161">CH₃</text>
+      </g>
+    </svg>`,
+
+  // L-Lactate (open-chain C3, CH3-CH(OH)-COO-)
+  lactate: (hi = "") => `
+    <svg viewBox="0 0 245 185" xmlns="http://www.w3.org/2000/svg" aria-label="L-laktát">
+      ${hi === 'c2' ? '<rect x="48" y="79" width="142" height="32" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"/>' : ''}
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <!-- C1-C2 and C2-C3 segments (never crossing atom letters) -->
+        <line x1="115" y1="59" x2="115" y2="83" />
+        <line x1="115" y1="106" x2="115" y2="144" />
+        <!-- C1 carboxylate -->
+        <line x1="107" y1="41" x2="82" y2="26" stroke="var(--svg-o)" />
+        <line x1="104" y1="46" x2="79" y2="31" stroke="var(--svg-o)" />
+        <line x1="123" y1="43" x2="148" y2="28" stroke="var(--svg-o)" />
+        <!-- C2: H left, OH right (split around C) -->
+        <line x1="75" y1="95" x2="104" y2="95" stroke="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-bond)'}" stroke-width="${hi === 'c2' ? '2.6' : '2.2'}" />
+        <line x1="126" y1="95" x2="155" y2="95" stroke="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-bond)'}" stroke-width="${hi === 'c2' ? '2.6' : '2.2'}" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <!-- C1 -->
+        <text x="69" y="28" fill="var(--svg-o)">O</text>
+        <text x="162" y="28" fill="var(--svg-o)">O⁻</text>
+        <text x="115" y="53">C</text>
+        <!-- C2 -->
+        <text x="63" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--muted)'}">H</text>
+        <text x="115" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-text)'}">C</text>
+        <text x="172" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-o)'}">OH</text>
+        <!-- C3 -->
+        <text x="115" y="161">CH₃</text>
+      </g>
+    </svg>`
+};
+
+// ============================================================
+// 6 STEPS OF THE CORI CYCLE
+// ============================================================
+const STEPS = [
+  {
+    num: 1,
+    short: "Glykolýza",
+    title: "Anaerobní glykolýza ve svalu",
+    cat: "muscle",
+    location: "Kosterní sval (cytozol) · nedostatek O₂",
+    mult: "1 Glukóza → 2 Pyruvát",
+    leftMol: () => SVG_MOLS.glucose("Sval"),
+    leftName: "α-D-glukóza",
+    leftEn: "α-D-Glucose (6C)",
+    rightMol: () => SVG_MOLS.pyruvate(""),
+    rightName: "2× Pyruvát",
+    rightEn: "Pyruvate (3C)",
+    enzymeCz: "Glykolýza (10 enzymů)",
+    enzymeEn: "Glycolysis",
+    revType: "irrev",
+    cofactorArc: ["2 ADP → 2 ATP", "2 NAD⁺ → 2 NADH"],
+    inMol: "2 Pᵢ",
+    outMol: "2 H₂O",
+    mechanism: "Glukóza (6C) se v 10 krocích štěpí a oxiduje na 2 pyruváty (3C) za čistého zisku 2 ATP a 2 NADH.",
+    bullets: [
+      "<strong>Rychlý zdroj energie:</strong> Zisk <strong>2 ATP</strong> na 1 molekulu glukózy bez potřeby kyslíku.",
+      "<strong>Problém s NAD⁺:</strong> Glykolýza spotřebovává NAD⁺ (v 6. kroku – GAPDH). Bez jeho regenerace by se glykolýza zastavila.",
+      "<strong>Výsledek:</strong> 1 glukóza → 2 pyruvát + 2 ATP + 2 NADH."
+    ]
+  },
+  {
+    num: 2,
+    short: "Pyr → Laktát",
+    title: "Redukce pyruvátu na laktát (regenerace NAD⁺)",
+    cat: "muscle",
+    location: "Kosterní sval (cytozol)",
+    mult: "×2 (na 1 glukózu)",
+    leftMol: () => SVG_MOLS.pyruvate("c2"),
+    leftName: "Pyruvát",
+    leftEn: "Pyruvate (keto skupina C=O)",
+    rightMol: () => SVG_MOLS.lactate("c2"),
+    rightName: "L-Laktát",
+    rightEn: "L-Lactate (hydroxyl –OH)",
+    enzymeCz: "Laktátdehydrogenáza (LDH)",
+    enzymeEn: "Lactate dehydrogenase",
+    revType: "rev",
+    cofactorArc: ["NADH + H⁺ → NAD⁺"],
+    mechanism: "LDH redukuje ketoskupinu (C=O) pyruvátu na hydroxyl (–OH) L-laktátu; NADH se přitom oxiduje zpět na NAD⁺.",
+    bullets: [
+      "<strong>Hlavní smysl kroku:</strong> Regenerace <strong>NAD⁺</strong>, aby mohla anaerobní glykolýza ve svalu dál běžet a vyrábět ATP.",
+      "<strong>Vratný krok:</strong><ul><li>Reakce je plně vratná; směr určuje lokální poměr NADH/NAD⁺ a koncentrace substrátů (ve svalu vysoké NADH tlačí reakci k laktátu).</li></ul>",
+      "<strong>Vedlejší efekt:</strong> Hromadění laktátu ve svalu by vedlo k poklesu pH (laktátové acidóze), proto musí být exportován."
+    ]
+  },
+  {
+    num: 3,
+    short: "Laktát krví",
+    title: "Transport laktátu krevním oběhem do jater",
+    cat: "blood",
+    location: "Kosterní sval → Krev → Játra",
+    mult: "2× L-Laktát",
+    leftMol: () => SVG_MOLS.lactate(""),
+    leftName: "L-Laktát (ve svalu)",
+    leftEn: "Export ze svalové buňky",
+    rightMol: () => SVG_MOLS.lactate(""),
+    rightName: "L-Laktát (v játrech)",
+    rightEn: "Příjem hepatocyty",
+    enzymeCz: "Krevní oběh (transport)",
+    enzymeEn: "Bloodstream transport",
+    revType: "trans",
+    mechanism: "L-laktát bez chemické změny přestupuje ze svalové buňky do krve a putuje do jater.",
+    bullets: [
+      "<strong>Ochrana svalu:</strong> Odvod laktátu brání laktátové acidóze v pracujícím svalu.",
+      "<strong>Dělba práce:</strong> Sval pracuje anaerobně pro rychlý výkon, zatímco energeticky náročnou recyklaci převezmou játra.",
+      "<strong>Analogie:</strong> Stejný mechanismus používají i erytrocyty (nemají mitochondrie, takže vždy končí u laktátu)."
+    ]
+  },
+  {
+    num: 4,
+    short: "Laktát → Pyr",
+    title: "Oxidace laktátu zpět na pyruvát v játrech",
+    cat: "liver",
+    location: "Játra (cytozol)",
+    mult: "×2 (na 1 glukózu)",
+    leftMol: () => SVG_MOLS.lactate("c2"),
+    leftName: "L-Laktát",
+    leftEn: "L-Lactate (hydroxyl –OH)",
+    rightMol: () => SVG_MOLS.pyruvate("c2"),
+    rightName: "Pyruvát",
+    rightEn: "Pyruvate (keto skupina C=O)",
+    enzymeCz: "Laktátdehydrogenáza (LDH)",
+    enzymeEn: "Lactate dehydrogenase",
+    revType: "rev",
+    cofactorArc: ["NAD⁺ → NADH + H⁺"],
+    mechanism: "LDH v játrech oxiduje hydroxyl (–OH) L-laktátu zpět na ketoskupinu (C=O) pyruvátu za redukce NAD⁺ na NADH.",
+    bullets: [
+      "<strong>Opačný směr než ve svalu:</strong> V játrech je dostatek kyslíku (vysoký poměr NAD⁺/NADH) a pyruvát je ihned odčerpáván do glukoneogeneze.",
+      "<strong>Využití NADH:</strong> Vzniklý cytozolový NADH se v játrech přímo hodí pro redukční krok glukoneogeneze (1,3-BPG → GAP).",
+      "<strong>Vratný krok:</strong><ul><li>Směr určuje koncentrace laktátu přitékajícího z krve a odčerpávání pyruvátu.</li></ul>"
+    ]
+  },
+  {
+    num: 5,
+    short: "Glukoneogeneze",
+    title: "Glukoneogeneze v játrech (2 Pyruvát → Glukóza)",
+    cat: "liver",
+    location: "Játra (mitochondrie + cytozol)",
+    mult: "2 Pyruvát → 1 Glukóza",
+    leftMol: () => SVG_MOLS.pyruvate(""),
+    leftName: "2× Pyruvát",
+    leftEn: "Pyruvate (3C)",
+    rightMol: () => SVG_MOLS.glucose("Játra"),
+    rightName: "α-D-glukóza",
+    rightEn: "α-D-Glucose (6C)",
+    enzymeCz: "Glukoneogeneze",
+    enzymeEn: "Gluconeogenesis",
+    revType: "irrev",
+    cofactorArc: ["4 ATP, 2 GTP → 4 ADP, 2 GDP", "2 NADH → 2 NAD⁺"],
+    inMol: "4 H₂O",
+    outMol: "6 Pᵢ",
+    mechanism: "Dvě molekuly pyruvátu (3C) se obcházením 3 nevratných kroků glykolýzy spojí zpět v 1 glukózu (6C) za spotřeby 4 ATP, 2 GTP a 2 NADH.",
+    bullets: [
+      "<strong>Energetická cena v játrech:</strong> <strong>4 ATP + 2 GTP</strong> (= 6 ekvivalentů ATP) na 1 molekulu glukózy.",
+      "<strong>Otevřený systém (Bergtrom 6.04):</strong><ul><li>Přestože je syntéza glukózy energeticky náročná, v játrech běží vpřed se záporným celkovým ΔG' díky vysokému přísunu prekurzorů (laktát/pyruvát) a okamžitému exportu hotové glukózy do krve.</li></ul>",
+      "<strong>Bilance cyklu:</strong> Játra zaplatí 6 ATP/GTP, sval získal 2 ATP ⇒ čistá cena jedné otočky Coriho cyklu je <strong>4 ATP</strong>."
+    ]
+  },
+  {
+    num: 6,
+    short: "Glukóza krví",
+    title: "Uvolnění glukózy do krve a návrat do svalu",
+    cat: "blood",
+    location: "Játra → Krev → Kosterní sval",
+    mult: "Uzavření cyklu",
+    leftMol: () => SVG_MOLS.glucose("Játra"),
+    leftName: "α-D-glukóza (v játrech)",
+    leftEn: "Uvolnění z hepatocytů",
+    rightMol: () => SVG_MOLS.glucose("Sval"),
+    rightName: "α-D-glukóza (ve svalu)",
+    rightEn: "Nové palivo pro glykolýzu",
+    enzymeCz: "Krevní oběh (transport)",
+    enzymeEn: "Bloodstream transport",
+    revType: "trans",
+    mechanism: "Volná glukóza opouští játra bez chemické změny do krve a vrací se do svalu jako substrát pro glykolýzu.",
+    bullets: [
+      "<strong>Smysl celého cyklu:</strong> Přesun metabolické zátěže z pracujícího anaerobního svalu na aerobně pracující játra.",
+      "<strong>Omezení:</strong> Protože každá otočka stojí čisté <strong>4 ATP</strong>, nemůže Coriho cyklus běžet donekonečna — po skončení zátěže se kyslíkový dluh splatí aerobní respirací.",
+      "<strong>Historie:</strong> Popsali jej nositelé Nobelovy ceny <strong>Carl a Gerty Coriovi</strong>."
+    ]
+  }
+];
+
+let currentStep = 0;
+
+// ============================================================
+// RENDER INTERACTIVE OVERVIEW MAP
+// ============================================================
+function renderCycleMap() {
+  const s = currentStep + 1;
+  const hi = (nums, color) => nums.includes(s) ? color : "var(--border)";
+  const sw = (nums) => nums.includes(s) ? "3" : "1.6";
+  const op = (nums) => nums.includes(s) ? "1" : "0.72";
+
+  document.getElementById("cycleMap").innerHTML = `
+    <svg viewBox="0 0 920 185" xmlns="http://www.w3.org/2000/svg" aria-label="Přehled Coriho cyklu">
+      <defs>
+        <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L8,4 L0,7 Z" fill="var(--accent)"/></marker>
+        <marker id="arrRose" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L8,4 L0,7 Z" fill="var(--rose)"/></marker>
+        <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L8,4 L0,7 Z" fill="var(--emerald)"/></marker>
+      </defs>
+
+      <!-- SVAL BOX -->
+      <rect x="14" y="14" width="270" height="156" rx="14" fill="var(--surface-2)" stroke="${hi([1,2], 'var(--accent)')}" stroke-width="${sw([1,2])}" />
+      <text x="149" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">KOSTERNÍ SVAL (anaerobní)</text>
+
+      <!-- KREV BOX -->
+      <rect x="324" y="14" width="272" height="156" rx="14" fill="var(--surface-2)" stroke="${hi([3,6], 'var(--rose)')}" stroke-width="${sw([3,6])}" />
+      <text x="460" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="var(--rose)">KREVNÍ OBĚH (transport)</text>
+
+      <!-- JATRA BOX -->
+      <rect x="636" y="14" width="270" height="156" rx="14" fill="var(--surface-2)" stroke="${hi([4,5], 'var(--emerald)')}" stroke-width="${sw([4,5])}" />
+      <text x="771" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="var(--emerald)">JÁTRA (aerobní / glukoneogeneze)</text>
+
+      <!-- Step 6: Glucose Blood -> Muscle (top arrow right to left) -->
+      <g class="cycle-node" onclick="goStep(5)" opacity="${op([6])}">
+        <line x1="680" y1="64" x2="245" y2="64" stroke="var(--rose)" stroke-width="${sw([6])}" marker-end="url(#arrRose)" />
+        <rect x="357" y="48" width="206" height="24" rx="8" fill="var(--surface)" stroke="${hi([6], 'var(--rose)')}" stroke-width="1.4"/>
+        <text x="460" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">6. Glukóza (krevní oběh)</text>
+      </g>
+
+      <!-- Step 3: Lactate Muscle -> Blood -> Liver (bottom arrow left to right) -->
+      <g class="cycle-node" onclick="goStep(2)" opacity="${op([3])}">
+        <line x1="245" y1="142" x2="680" y2="142" stroke="var(--rose)" stroke-width="${sw([3])}" marker-end="url(#arrRose)" />
+        <rect x="357" y="128" width="206" height="24" rx="8" fill="var(--surface)" stroke="${hi([3], 'var(--rose)')}" stroke-width="1.4"/>
+        <text x="460" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">3. 2× Laktát (krevní oběh)</text>
+      </g>
+
+      <!-- Step 1: Muscle Glycolysis -->
+      <g class="cycle-node" onclick="goStep(0)" opacity="${op([1])}">
+        <rect x="32" y="50" width="206" height="32" rx="8" fill="var(--surface)" stroke="${hi([1], 'var(--accent)')}" stroke-width="${sw([1])}"/>
+        <text x="135" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">1. Glukóza → 2 Pyruvát (+2 ATP)</text>
+      </g>
+
+      <!-- Step 2: Muscle LDH -->
+      <g class="cycle-node" onclick="goStep(1)" opacity="${op([2])}">
+        <line x1="135" y1="84" x2="135" y2="118" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrBlue)" />
+        <rect x="32" y="122" width="206" height="32" rx="8" fill="var(--surface)" stroke="${hi([2], 'var(--accent)')}" stroke-width="${sw([2])}"/>
+        <text x="135" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">2. 2 Pyruvát → 2 Laktát (LDH)</text>
+      </g>
+
+      <!-- Step 4: Liver LDH -->
+      <g class="cycle-node" onclick="goStep(3)" opacity="${op([4])}">
+        <rect x="684" y="122" width="206" height="32" rx="8" fill="var(--surface)" stroke="${hi([4], 'var(--emerald)')}" stroke-width="${sw([4])}"/>
+        <text x="787" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">4. 2 Laktát → 2 Pyruvát (LDH)</text>
+      </g>
+
+      <!-- Step 5: Liver Gluconeogenesis -->
+      <g class="cycle-node" onclick="goStep(4)" opacity="${op([5])}">
+        <line x1="787" y1="120" x2="787" y2="86" stroke="var(--emerald)" stroke-width="2" marker-end="url(#arrGreen)" />
+        <rect x="684" y="50" width="206" height="32" rx="8" fill="var(--surface)" stroke="${hi([5], 'var(--emerald)')}" stroke-width="${sw([5])}"/>
+        <text x="787" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">5. 2 Pyruvát → Glukóza (−6 ATP)</text>
+      </g>
+    </svg>
+    <div class="controls" style="margin-top:12px; padding-top:12px;">
+      <div class="btn-group">
+        <button class="btn" onclick="goStep(${currentStep - 1})" ${currentStep === 0 ? 'disabled' : ''}>← Předchozí</button>
+        <button class="btn primary" onclick="goStep(${currentStep + 1})" ${currentStep === STEPS.length - 1 ? 'disabled' : ''}>Další krok →</button>
+      </div>
+      <span class="kbd-hint">Tip: Můžeš krokovat šipkami ← / → na klávesnici nebo klikat do schématu nahoře</span>
+    </div>
+  `;
+}
+
+// ============================================================
+// RENDER STAGE
+// ============================================================
+function renderReactionArrowSvg(st) {
+  const hasTop = Array.isArray(st.cofactorArc) && st.cofactorArc.length > 0;
+  const topLines = hasTop ? st.cofactorArc.length : 0;
+  const hasBottom = Boolean(st.inMol || st.outMol);
+
+  const yMain = hasTop ? (topLines === 2 ? 78 : 62) : 22;
+  const totalH = yMain + (hasBottom ? 66 : 20);
+
+  let topSvg = "";
+  if (hasTop) {
+    const ctrlY = yMain - 2;
+    const textHtml = topLines === 2
+      ? `<text x="130" y="21" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--amber)">${st.cofactorArc[0]}</text>
+         <text x="130" y="36" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--amber)">${st.cofactorArc[1]}</text>`
+      : `<text x="130" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)">${st.cofactorArc[0]}</text>`;
+
+    topSvg = `
+      <path d="M 22,12 C 50,${ctrlY} 210,${ctrlY} 238,12" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#rxAmber)" />
+      ${textHtml}
+    `;
+  }
+
+  let bottomSvg = "";
+  if (st.inMol) {
+    bottomSvg += `
+      <path d="M 46,${yMain + 42} Q 74,${yMain + 8} 116,${yMain + 6}" fill="none" stroke="var(--emerald)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#rxEmerald)" />
+      <text x="46" y="${yMain + 58}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald)">${st.inMol}</text>
+    `;
+  }
+  if (st.outMol) {
+    bottomSvg += `
+      <path d="M 144,${yMain + 6} Q 186,${yMain + 8} 214,${yMain + 42}" fill="none" stroke="var(--rose)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#rxRose)" />
+      <text x="214" y="${yMain + 58}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--rose)">${st.outMol}</text>
+    `;
+  }
+
+  return `
+    <svg class="arrow-svg" viewBox="0 0 260 ${totalH}" xmlns="http://www.w3.org/2000/svg" aria-label="Reakční šipka">
+      <defs>
+        <marker id="rxMain" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,1 L8,4 L0,7 Z" fill="var(--svg-bond)"/>
+        </marker>
+        <marker id="rxAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L7,3.5 L0,6 Z" fill="var(--amber)"/>
+        </marker>
+        <marker id="rxEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L7,3.5 L0,6 Z" fill="var(--emerald)"/>
+        </marker>
+        <marker id="rxRose" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L7,3.5 L0,6 Z" fill="var(--rose)"/>
+        </marker>
+      </defs>
+      ${topSvg}
+      <line x1="14" y1="${yMain}" x2="240" y2="${yMain}" stroke="var(--svg-bond)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#rxMain)" />
+      ${bottomSvg}
+    </svg>
+  `;
+}
+
+function renderStage() {
+  const st = STEPS[currentStep];
+  const revLabel = st.revType === "rev"
+    ? `<span class="rev-badge rev">⇌ vratná</span>`
+    : st.revType === "irrev"
+      ? `<span class="rev-badge irrev">→ nevratná</span>`
+      : `<span class="rev-badge trans">→ transport krví</span>`;
+
+  document.getElementById("stageCard").innerHTML = `
+    <div class="stage-header">
+      <div class="stage-title">
+        <span class="step-badge ${st.cat}">KROK ${st.num} / 6</span>
+        <h2>${st.title}</h2>
+        <span class="mult-badge">${st.mult}</span>
+      </div>
+      <span class="form-badge">${st.location}</span>
+    </div>
+
+    <div class="reaction-stage">
+      <div class="mol-box">
+        <div class="mol-svg-wrap">${st.leftMol()}</div>
+        <div class="mol-name">${st.leftName}</div>
+        <div class="mol-en">${st.leftEn}</div>
+      </div>
+
+      <div class="arrow-col">
+        <div class="enzyme-pill ${st.cat}">
+          ${st.enzymeCz}
+          <span class="en">${st.enzymeEn}</span>
+        </div>
+        ${renderReactionArrowSvg(st)}
+        ${revLabel}
+      </div>
+
+      <div class="mol-box">
+        <div class="mol-svg-wrap">${st.rightMol()}</div>
+        <div class="mol-name">${st.rightName}</div>
+        <div class="mol-en">${st.rightEn}</div>
+      </div>
+    </div>
+
+    <div class="mech-grid">
+      <div class="info-panel">
+        <h3>Mechanismus</h3>
+        <p>${st.mechanism}</p>
+      </div>
+      <div class="info-panel">
+        <h3>Klíčové body ke studiu</h3>
+        <ul>
+          ${st.bullets.map(b => `<li>${b}</li>`).join("")}
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+function goStep(idx) {
+  if (idx < 0 || idx >= STEPS.length) return;
+  currentStep = idx;
+  renderCycleMap();
+  renderStage();
+}
+
+// ============================================================
+// QUIZ ABCD
+// ============================================================
+const QUIZ_POOL = [
+  {
+    cat: "organs",
+    q: "Které dva orgány jsou hlavními partnery Coriho cyklu?",
+    opts: ["Kosterní sval a játra", "Mozek a slinivka břišní", "Srdce a plíce", "Tuková tkáň a slezina"],
+    ans: 0,
+    exp: "Coriho cyklus propojuje anaerobně pracující kosterní sval (a erytrocyty) s játry (v menší míře i ledvinami), která recyklují laktát zpět na glukózu."
+  },
+  {
+    cat: "organs",
+    q: "Jaký enzym katalyzuje přeměnu pyruvátu na laktát ve svalu i zpětnou přeměnu laktátu na pyruvát v játrech?",
+    opts: ["Pyruvátkináza", "Laktátdehydrogenáza (LDH)", "Pyruvátkarboxyláza", "Aldoláza"],
+    ans: 1,
+    exp: "Laktátdehydrogenáza (LDH) katalyzuje vratnou reakci pyruvát ⇌ L-laktát v obou orgánech; směr určuje poměr NADH/NAD⁺ a koncentrace substrátů."
+  },
+  {
+    cat: "organs",
+    q: "Která molekula je transportována krví ze svalu do jater?",
+    opts: ["Pyruvát", "L-Laktát", "Glukóza-6-fosfát", "Acetyl-CoA"],
+    ans: 1,
+    exp: "Ze svalu odchází do krve L-laktát, který putuje do jater k přeměně na pyruvát a následné glukoneogenezi."
+  },
+  {
+    cat: "organs",
+    q: "Která metabolická dráha přeměňuje v játrech pyruvát (získaný z laktátu) zpět na glukózu?",
+    opts: ["Glykolýza", "Citrátový cyklus", "Glukoneogeneze", "β-oxidace"],
+    ans: 2,
+    exp: "V játrech probíhá glukoneogeneze, která ze 2 molekul pyruvátu syntetizuje 1 molekulu glukózy."
+  },
+  {
+    cat: "structure",
+    q: "Poznej molekulu na obrázku:",
+    visual: () => SVG_MOLS.lactate("c2"),
+    opts: ["Pyruvát", "L-Laktát", "α-D-glukóza", "Dihydroxyacetonfosfát"],
+    ans: 1,
+    exp: "Jde o L-laktát (CH₃–CH(OH)–COO⁻) — má na C2 hydroxylovou skupinu –OH (vznikl redukcí ketoskupiny pyruvátu)."
+  },
+  {
+    cat: "structure",
+    q: "Poznej molekulu na obrázku:",
+    visual: () => SVG_MOLS.pyruvate("c2"),
+    opts: ["L-Laktát", "Pyruvát", "Glyceraldehyd-3-fosfát", "α-D-glukóza"],
+    ans: 1,
+    exp: "Jde o pyruvát (CH₃–CO–COO⁻) — na C2 má ketoskupinu C=O."
+  },
+  {
+    cat: "structure",
+    q: "Poznej molekulu na obrázku:",
+    visual: () => SVG_MOLS.glucose(""),
+    opts: ["α-D-glukóza", "β-D-fruktóza", "Pyruvát", "L-Laktát"],
+    ans: 0,
+    exp: "Šestičlenný pyranózový kruh s C6 –CH₂OH nahoře a α-OH na C1 dolů je α-D-glukóza."
+  },
+  {
+    cat: "energy",
+    q: "Jaký je hlavní biochemický důvod, proč sval redukuje pyruvát na laktát?",
+    opts: [
+      "Aby získal další 2 molekuly ATP přímo v kroku LDH",
+      "Aby regeneroval NAD⁺ potřebné pro pokračování glykolýzy",
+      "Aby spotřeboval přebytečný kyslík ve svalu",
+      "Aby zablokoval glukoneogenezi v játrech"
+    ],
+    ans: 1,
+    exp: "Při redukci pyruvátu na laktát se oxiduje NADH → NAD⁺. Bez regenerace NAD⁺ by se zastavil 6. krok glykolýzy (GAPDH) a sval by přestal vyrábět ATP."
+  },
+  {
+    cat: "energy",
+    q: "Kolik makroergických fosfátů (ATP/GTP) spotřebují játra v glukoneogenezi na přeměnu 2 laktátů na 1 glukózu?",
+    opts: ["2 ATP", "4 ATP", "6 ekvivalentů (4 ATP + 2 GTP)", "12 ATP"],
+    ans: 2,
+    exp: "Glukoneogeneze ze 2 pyruvátů (laktátů) stojí 4 ATP + 2 GTP, tedy celkem 6 makroergických fosfátů."
+  },
+  {
+    cat: "energy",
+    q: "Jaká je čistá energetická bilance jedné celé otočky Coriho cyklu (sval + játra dohromady)?",
+    opts: ["Čistý zisk +2 ATP", "Nulová (0 ATP)", "Čistá cena −4 ATP", "Čistá cena −6 ATP"],
+    ans: 2,
+    exp: "Sval získá +2 ATP glykolýzou, ale játra spotřebují −6 ATP/GTP při glukoneogenezi. Čistá cena jedné otočky je tedy −4 ATP."
+  },
+  {
+    cat: "energy",
+    q: "Proč je glukoneogeneze v játrech energeticky příznivá (celkové ΔG' < 0), přestože vyžaduje vstup energie (ATP/GTP)?",
+    opts: [
+      "Protože játra fungují jako otevřený systém s přísunem prekurzorů a rychlým exportem glukózy do krve",
+      "Protože laktátdehydrogenáza dodává 10 ATP",
+      "Protože v játrech neprobíhá žádný nevratný krok",
+      "Protože glukóza má nižší volnou energii než 2 pyruváty"
+    ],
+    ans: 0,
+    exp: "Podle Bergtroma (6.04) fungují jaterní buňky jako otevřený systém: neustálý přísun prekurzorů a rychlé uvolňování hotové glukózy do krve táhnou dráhu vpřed (čisté ΔG' < 0)."
+  },
+  {
+    cat: "energy",
+    q: "Kdo popsal Coriho cyklus (a získal za výzkum metabolismu sacharidů Nobelovu cenu)?",
+    opts: ["Hans Krebs", "Carl a Gerty Coriovi", "Otto Meyerhof", "Gustav Embden"],
+    ans: 1,
+    exp: "Cyklus je pojmenován po manželech Carlu a Gerty Coriových."
+  }
+];
+
+let quizMode = "mixed";
+let quizQuestions = [];
+let quizIdx = 0;
+let quizScore = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const filtered = quizMode === "mixed" ? QUIZ_POOL : QUIZ_POOL.filter(q => q.cat === quizMode);
+  quizQuestions = shuffle(filtered).slice(0, 10);
+  quizIdx = 0;
+  quizScore = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const card = document.getElementById("quizCard");
+  document.getElementById("qScore").textContent = `Skóre: ${quizScore}`;
+
+  if (quizIdx >= quizQuestions.length) {
+    document.getElementById("qProgress").textContent = `Hotovo!`;
+    const pct = Math.round((quizScore / quizQuestions.length) * 100);
+    card.innerHTML = `
+      <h2 style="margin-top:0">Výsledek kvízu: ${quizScore} / ${quizQuestions.length} (${pct} %)</h2>
+      <p style="color:var(--muted)">${pct >= 80 ? 'Skvělá práce! Coriho cyklus máš pevně v ruce.' : 'Projdi si ještě jednou Průvodce (1–6) a zkus kvíz znovu.'}</p>
+      <button class="btn primary" onclick="startQuiz()">Spustit nový kvíz</button>
+    `;
+    return;
+  }
+
+  const item = quizQuestions[quizIdx];
+  document.getElementById("qProgress").textContent = `Otázka ${quizIdx + 1} / ${quizQuestions.length}`;
+
+  card.innerHTML = `
+    <p class="quiz-q">${item.q}</p>
+    ${item.visual ? `<div class="quiz-visual">${item.visual()}</div>` : ''}
+    <div class="quiz-options">
+      ${item.opts.map((o, i) => `<button class="opt-btn" onclick="answerQuiz(${i}, this)">${String.fromCharCode(65 + i)}) ${o}</button>`).join("")}
+    </div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+  `;
+}
+
+function answerQuiz(chosen, btn) {
+  const item = quizQuestions[quizIdx];
+  const buttons = document.querySelectorAll(".opt-btn");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add("correct");
+  });
+  const ok = chosen === item.ans;
+  if (ok) quizScore++;
+  else btn.classList.add("wrong");
+
+  document.getElementById("qScore").textContent = `Skóre: ${quizScore}`;
+  const fb = document.getElementById("qFeedback");
+  fb.innerHTML = `
+    <strong>${ok ? '✅ Správně!' : '❌ Špatně.'}</strong> ${item.exp}
+    <div style="margin-top:10px">
+      <button class="btn primary" onclick="nextQuiz()">${quizIdx + 1 < quizQuestions.length ? 'Další otázka →' : 'Zobrazit výsledek'}</button>
+    </div>
+  `;
+  fb.classList.add("show");
+}
+
+function nextQuiz() {
+  quizIdx++;
+  renderQuizQuestion();
+}
+
+// ============================================================
+// TABS, THEME & KEYBOARD
+// ============================================================
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`view-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+document.querySelectorAll(".quiz-mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".quiz-mode-btn").forEach(b => b.classList.remove("primary"));
+    btn.classList.add("primary");
+    quizMode = btn.dataset.mode;
+    startQuiz();
+  });
+});
+
+document.getElementById("btnRestartQuiz").addEventListener("click", startQuiz);
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!document.getElementById("view-guide").classList.contains("active")) return;
+  if (e.key === "ArrowRight") goStep(currentStep + 1);
+  if (e.key === "ArrowLeft") goStep(currentStep - 1);
+});
+
+// Init
+goStep(0);
+startQuiz();
+</script>
+</body>
+</html>

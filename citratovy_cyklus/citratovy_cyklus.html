@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Citrátový cyklus – Interaktivní trenažér (8 kroků)</title>
+<style>
+  :root {
+    --bg: #0f131a;
+    --surface: #171c26;
+    --surface-2: #1f2634;
+    --border: #2c3548;
+    --text: #e8edf5;
+    --muted: #96a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.15);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.15);
+    --svg-bond: #dce5f2;
+    --svg-text: #eef3fa;
+    --svg-o: #fb7185;
+    --svg-p: #f59e0b;
+    --svg-hi: #38bdf8;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  body.light {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --border: #d5deeb;
+    --text: #141b29;
+    --muted: #56647a;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.14);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.13);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.12);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, 0.12);
+    --svg-bond: #233044;
+    --svg-text: #141b29;
+    --svg-o: #dc2626;
+    --svg-p: #b45309;
+    --svg-hi: #0284c7;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+  .brand a { color: var(--accent); text-decoration: none; }
+  .brand a:hover { text-decoration: underline; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes stepSwap {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .intro-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .intro-box strong { color: var(--text); }
+  .intro-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .intro-box li { margin-bottom: 2px; }
+
+  .nav-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .phase-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 0.8rem;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot-cond { background: var(--emerald); }
+  .dot-decarb { background: var(--rose); }
+  .dot-regen { background: var(--accent); }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .step-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.18s ease;
+    position: relative;
+  }
+  .step-chip:hover { border-color: var(--accent); color: var(--text); }
+  .step-chip .num { display: block; font-weight: 700; font-size: 0.92rem; }
+  .step-chip .tag { display: block; font-size: 0.67rem; margin-top: 2px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-chip.cat-cond { border-top: 3px solid var(--emerald); }
+  .step-chip.cat-decarb { border-top: 3px solid var(--rose); }
+  .step-chip.cat-regen { border-top: 3px solid var(--accent); }
+  .step-chip.active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--accent);
+    transform: translateY(-2px);
+  }
+  .step-chip.active.cat-cond { box-shadow: 0 0 0 2px var(--emerald); }
+  .step-chip.active.cat-decarb { box-shadow: 0 0 0 2px var(--rose); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .kbd-hint { font-size: 0.78rem; color: var(--muted); }
+
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stage-title h2 { margin: 0; font-size: 1.18rem; }
+  .step-badge {
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .step-badge.cond { background: var(--emerald-soft); color: var(--emerald); }
+  .step-badge.decarb { background: var(--rose-soft); color: var(--rose); }
+  .form-badge {
+    font-size: 0.78rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .reaction-stage {
+    display: grid;
+    grid-template-columns: 1fr minmax(200px, 255px) 1fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 310px;
+    animation: stepSwap 0.3s ease;
+  }
+  .mol-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 290px;
+  }
+  .mol-box.dual { gap: 8px; }
+  .mol-svg-wrap { width: 100%; display: flex; justify-content: center; align-items: center; }
+  .mol-svg-wrap svg { max-width: 100%; height: auto; display: block; }
+  .mol-name { margin-top: 6px; text-align: center; font-weight: 700; font-size: 0.96rem; }
+  .mol-en { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-align: center; }
+  .mol-subnote { margin-top: 3px; font-size: 0.75rem; color: var(--amber); text-align: center; }
+
+  .arrow-col { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .enzyme-pill {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    width: 100%;
+  }
+  .enzyme-pill .en { display: block; font-size: 0.76rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .enz-type { color: var(--rose); font-weight: 800; }
+  .arrow-svg { width: 240px; max-width: 100%; height: auto; display: block; }
+
+  .mech-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 16px; }
+  .info-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .info-panel h3 {
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .info-panel p { margin: 0; font-size: 0.91rem; }
+  .info-panel ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+  .info-panel li { margin-bottom: 4px; }
+  .info-panel ul.sub-note { margin-top: 4px; color: var(--muted); font-size: 0.84rem; }
+
+  .summary-bar {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.88rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eq-code {
+    font-family: Consolas, 'Courier New', monospace;
+    background: var(--surface-2);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    color: var(--emerald);
+    font-weight: 600;
+  }
+
+  .quiz-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .quiz-stats { display: flex; gap: 14px; font-weight: 700; font-size: 0.9rem; align-items: center; }
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .quiz-q { font-size: 1.08rem; font-weight: 700; margin: 0 0 16px; }
+  .quiz-visual {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    min-height: 170px;
+  }
+  .quiz-visual svg { max-width: 220px; height: auto; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt-btn {
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .opt-btn.correct { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .opt-btn.wrong { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+  .opt-btn:disabled { cursor: default; }
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border-left: 4px solid var(--accent);
+    font-size: 0.9rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; animation: fadeIn 0.2s ease; }
+
+  @media (max-width: 900px) {
+    .stepper { grid-template-columns: repeat(4, 1fr); }
+    .reaction-stage { grid-template-columns: 1fr; }
+    .mech-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Citrátový cyklus – Interaktivní trenažér (8 kroků)</h1>
+    <p>Zdroje:
+      <a href="https://www.ncbi.nlm.nih.gov/books/NBK22427/" target="_blank" rel="noopener">Stryer – Biochemistry (NBK22427)</a> ·
+      <a href="https://metacyc.org/META/NEW-IMAGE?type=PATHWAY&object=PWY66-398" target="_blank" rel="noopener">MetaCyc PWY66-398</a> ·
+      <a href="https://metacyc.org/META/NEW-IMAGE?type=PATHWAY&object=PWY-5690" target="_blank" rel="noopener">PWY-5690</a>
+    </p>
+  </div>
+
+  <div class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="guide">1. Průvodce (1–8)</button>
+    <button class="tab-btn" data-tab="quiz">2. Kvíz ABCD</button>
+  </div>
+
+  <button class="theme-btn" id="themeToggle" title="Přepnout světlý / tmavý režim">☀️ / 🌙</button>
+</header>
+
+<main>
+  <section id="view-guide" class="view active">
+    <div class="intro-box">
+      <strong>Co je citrátový cyklus (Krebsův cyklus)?</strong> Centrální „křižovatka“ metabolismu, ve které se <strong>acetyl-CoA</strong> po kondenzaci s <strong>oxalacetátem</strong> v <strong>8 krocích</strong> zoxiduje na <strong>2 CO₂</strong> za zisku <strong>3 NADH</strong>, <strong>1 FADH₂</strong> a <strong>1 GTP / ATP</strong>, přičemž se v závěru cyklu výchozí <strong>oxalacetát</strong> znovu obnoví.
+      <ul>
+        <li><strong>Zdroje:</strong> glykolýza <em>(pyruvát → acetyl-CoA)</em>, β-oxidace mastných kyselin a degradace aminokyselin <em>(acetyl-CoA i přímo meziprodukty cyklu, např. α-ketoglutarát či oxalacetát)</em>.</li>
+        <li><strong>Zisk energie:</strong> redukované koenzymy (<strong>NADH</strong>, <strong>FADH₂</strong>) předávají elektrony do <strong>dýchacího řetězce</strong> (oxidační fosforylace) pro masivní syntézu <strong>ATP</strong> za spotřeby O₂.</li>
+        <li><strong>Anabolické dráhy:</strong> meziprodukty slouží ke stavbě nových látek — oxalacetát a α-ketoglutarát → neesenciální aminokyseliny, sukcinyl-CoA → hem, citrát → mastné kyseliny.</li>
+      </ul>
+    </div>
+
+    <div class="nav-panel">
+      <div class="phase-legend">
+        <span class="phase-pill"><span class="dot dot-cond"></span>Kroky 1–2: Vstup 2C a izomerace (6C)</span>
+        <span class="phase-pill"><span class="dot dot-decarb"></span>Kroky 3–4: Oxidační dekarboxylace (6C → 5C → 4C)</span>
+        <span class="phase-pill"><span class="dot dot-regen"></span>Kroky 5–8: Regenerace oxalacetátu (4C)</span>
+      </div>
+
+      <div class="stepper" id="stepper"></div>
+
+      <div class="controls">
+        <div class="btn-group">
+          <button class="btn" id="btnPrev">← Předchozí</button>
+          <button class="btn primary" id="btnNext">Další →</button>
+        </div>
+        <div class="kbd-hint">Tip: k posunu můžeš použít i šipky ← / → na klávesnici</div>
+      </div>
+    </div>
+
+    <div class="stage-card" id="stageCard"></div>
+
+    <div class="summary-bar">
+      <div><strong>Celková rovnice (1 otočení cyklu):</strong></div>
+      <div class="eq-code">Acetyl-CoA + 3 NAD⁺ + FAD + GDP + Pᵢ + 2 H₂O → 2 CO₂ + 3 NADH + 3 H⁺ + FADH₂ + GTP + CoA-SH</div>
+    </div>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="quiz-header">
+      <div class="btn-group">
+        <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
+        <button class="btn quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
+        <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
+      </div>
+      <div class="quiz-stats">
+        <span id="qProgress">Otázka 1 / 10</span>
+        <span style="color:var(--emerald)" id="qScore">Skóre: 0</span>
+        <button class="btn" id="btnRestartQuiz">Nový kvíz</button>
+      </div>
+    </div>
+    <div class="quiz-card" id="quizCard"></div>
+  </section>
+</main>
+
+<script>
+// === SVG strukturní vzorce ===
+const SVG_MOLS = {
+  oxaloacetate: (hi = "") => {
+    const c2Color = hi === "c2" ? "var(--svg-hi)" : "var(--svg-o)";
+    return `
+    <svg viewBox="0 0 230 205" xmlns="http://www.w3.org/2000/svg" aria-label="oxalacetát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="104" y1="52" x2="104" y2="75" />
+        <line x1="104" y1="97" x2="104" y2="114" />
+        <line x1="104" y1="136" x2="104" y2="152" />
+        <line x1="95" y1="36" x2="68" y2="23" stroke="var(--svg-o)" />
+        <line x1="92" y1="42" x2="65" y2="29" stroke="var(--svg-o)" />
+        <line x1="113" y1="39" x2="141" y2="27" stroke="var(--svg-o)" />
+        <line x1="114" y1="82" x2="147" y2="82" stroke="${c2Color}" stroke-width="2.4" />
+        <line x1="114" y1="88" x2="147" y2="88" stroke="${c2Color}" stroke-width="2.4" />
+        <line x1="95" y1="168" x2="68" y2="181" stroke="var(--svg-o)" />
+        <line x1="92" y1="162" x2="65" y2="175" stroke="var(--svg-o)" />
+        <line x1="113" y1="165" x2="141" y2="177" stroke="var(--svg-o)" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="56" y="27" fill="var(--svg-o)">O</text>
+        <text x="104" y="46">C</text>
+        <text x="157" y="28" fill="var(--svg-o)">O⁻</text>
+        <text x="104" y="90">C</text>
+        <text x="160" y="90" fill="${c2Color}">O</text>
+        <text x="104" y="130">CH₂</text>
+        <text x="104" y="167">C</text>
+        <text x="56" y="186" fill="var(--svg-o)">O</text>
+        <text x="157" y="186" fill="var(--svg-o)">O⁻</text>
+      </g>
+    </svg>`;
+  },
+
+  acetyl_coa: () => `
+    <svg viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg" aria-label="acetyl-CoA">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="56" y1="68" x2="90" y2="68" />
+        <line x1="97" y1="54" x2="97" y2="30" stroke="var(--svg-o)" stroke-width="2.4" />
+        <line x1="103" y1="54" x2="103" y2="30" stroke="var(--svg-o)" stroke-width="2.4" />
+        <line x1="110" y1="68" x2="138" y2="68" stroke="var(--svg-p)" stroke-width="2.6" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="36" y="73">CH₃</text>
+        <text x="100" y="73">C</text>
+        <text x="100" y="24" fill="var(--svg-o)">O</text>
+        <rect x="140" y="54" width="76" height="27" rx="8" fill="var(--amber-soft)" stroke="var(--svg-p)" stroke-width="1.8"/>
+        <text x="178" y="72" fill="var(--svg-p)">S–CoA</text>
+      </g>
+    </svg>`,
+
+  citrate: (hi = "") => {
+    const ohColor = hi === "oh" ? "var(--svg-hi)" : "var(--svg-o)";
+    return `
+    <svg viewBox="0 0 250 220" xmlns="http://www.w3.org/2000/svg" aria-label="citrát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="115" y1="44" x2="115" y2="56" />
+        <line x1="115" y1="78" x2="115" y2="99" />
+        <line x1="115" y1="121" x2="115" y2="142" />
+        <line x1="115" y1="164" x2="115" y2="176" />
+        <line x1="105" y1="110" x2="68" y2="110" stroke="${ohColor}" stroke-width="2.4" />
+        <line x1="125" y1="110" x2="156" y2="110" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="115" y="34" fill="var(--svg-o)">COO⁻</text>
+        <text x="115" y="72">CH₂</text>
+        <text x="50" y="115" fill="${ohColor}">HO</text>
+        <text x="115" y="115">C</text>
+        <text x="184" y="115" fill="var(--svg-o)">COO⁻</text>
+        <text x="115" y="158">CH₂</text>
+        <text x="115" y="196" fill="var(--svg-o)">COO⁻</text>
+      </g>
+    </svg>`;
+  },
+
+  isocitrate: (hi = "") => {
+    const ohColor = hi === "oh" ? "var(--svg-hi)" : "var(--svg-o)";
+    const coohColor = hi === "decarb" ? "var(--svg-hi)" : "var(--svg-o)";
+    return `
+    <svg viewBox="0 0 250 220" xmlns="http://www.w3.org/2000/svg" aria-label="izocitrát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="115" y1="44" x2="115" y2="56" />
+        <line x1="115" y1="78" x2="115" y2="99" />
+        <line x1="115" y1="121" x2="115" y2="142" />
+        <line x1="115" y1="164" x2="115" y2="176" />
+        <line x1="101" y1="110" x2="72" y2="110" />
+        <line x1="129" y1="110" x2="156" y2="110" stroke="${coohColor}" stroke-width="2.4" />
+        <line x1="101" y1="153" x2="72" y2="153" stroke="${ohColor}" stroke-width="2.4" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="115" y="34" fill="var(--svg-o)">COO⁻</text>
+        <text x="115" y="72">CH₂</text>
+        <text x="58" y="115" fill="var(--muted)">H</text>
+        <text x="115" y="115">C</text>
+        <text x="184" y="115" fill="${coohColor}">COO⁻</text>
+        <text x="52" y="158" fill="${ohColor}">HO</text>
+        <text x="115" y="158">CH</text>
+        <text x="115" y="196" fill="var(--svg-o)">COO⁻</text>
+      </g>
+    </svg>`;
+  },
+
+  akg: (hi = "") => {
+    const coColor = hi === "c2" ? "var(--svg-hi)" : "var(--svg-o)";
+    const decColor = hi === "decarb" ? "var(--svg-hi)" : "var(--svg-o)";
+    return `
+    <svg viewBox="0 0 235 225" xmlns="http://www.w3.org/2000/svg" aria-label="α-ketoglutarát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="108" y1="42" x2="108" y2="55" />
+        <line x1="108" y1="77" x2="108" y2="95" />
+        <line x1="108" y1="117" x2="108" y2="136" />
+        <line x1="108" y1="158" x2="108" y2="177" />
+        <line x1="118" y1="144" x2="152" y2="144" stroke="${coColor}" stroke-width="2.4" />
+        <line x1="118" y1="150" x2="152" y2="150" stroke="${coColor}" stroke-width="2.4" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="108" y="32" fill="var(--svg-o)">COO⁻</text>
+        <text x="108" y="71">CH₂</text>
+        <text x="108" y="111">CH₂</text>
+        <text x="108" y="152">C</text>
+        <text x="165" y="152" fill="${coColor}">O</text>
+        <text x="108" y="196" fill="${decColor}">COO⁻</text>
+      </g>
+    </svg>`;
+  },
+
+  succinyl_coa: () => `
+    <svg viewBox="0 0 265 210" xmlns="http://www.w3.org/2000/svg" aria-label="sukcinyl-CoA">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="100" y1="42" x2="100" y2="56" />
+        <line x1="100" y1="78" x2="100" y2="98" />
+        <line x1="100" y1="120" x2="100" y2="140" />
+        <line x1="90" y1="152" x2="58" y2="152" stroke="var(--svg-o)" stroke-width="2.4" />
+        <line x1="90" y1="158" x2="58" y2="158" stroke="var(--svg-o)" stroke-width="2.4" />
+        <line x1="110" y1="155" x2="142" y2="155" stroke="var(--svg-p)" stroke-width="2.6" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="100" y="32" fill="var(--svg-o)">COO⁻</text>
+        <text x="100" y="72">CH₂</text>
+        <text x="100" y="114">CH₂</text>
+        <text x="45" y="160" fill="var(--svg-o)">O</text>
+        <text x="100" y="160">C</text>
+        <rect x="144" y="141" width="76" height="27" rx="8" fill="var(--amber-soft)" stroke="var(--svg-p)" stroke-width="1.8"/>
+        <text x="182" y="159" fill="var(--svg-p)">S–CoA</text>
+      </g>
+    </svg>`,
+
+  succinate: () => `
+    <svg viewBox="0 0 220 205" xmlns="http://www.w3.org/2000/svg" aria-label="sukcinát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="110" y1="44" x2="110" y2="62" />
+        <line x1="110" y1="84" x2="110" y2="112" />
+        <line x1="110" y1="134" x2="110" y2="154" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="110" y="34" fill="var(--svg-o)">COO⁻</text>
+        <text x="110" y="78">CH₂</text>
+        <text x="110" y="128">CH₂</text>
+        <text x="110" y="174" fill="var(--svg-o)">COO⁻</text>
+      </g>
+    </svg>`,
+
+  fumarate: (hi = "") => {
+    const dbColor = hi === "db" ? "var(--svg-hi)" : "var(--svg-bond)";
+    return `
+    <svg viewBox="0 0 230 205" xmlns="http://www.w3.org/2000/svg" aria-label="fumarát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="115" y1="44" x2="115" y2="62" />
+        <line x1="111" y1="84" x2="111" y2="114" stroke="${dbColor}" stroke-width="2.6" />
+        <line x1="119" y1="84" x2="119" y2="114" stroke="${dbColor}" stroke-width="2.6" />
+        <line x1="115" y1="136" x2="115" y2="154" />
+        <line x1="103" y1="74" x2="72" y2="74" />
+        <line x1="127" y1="124" x2="158" y2="124" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="115" y="34" fill="var(--svg-o)">COO⁻</text>
+        <text x="60" y="79" fill="var(--muted)">H</text>
+        <text x="115" y="79">C</text>
+        <text x="115" y="129">C</text>
+        <text x="170" y="129" fill="var(--muted)">H</text>
+        <text x="115" y="174" fill="var(--svg-o)">COO⁻</text>
+      </g>
+    </svg>`;
+  },
+
+  malate: (hi = "") => {
+    const ohColor = hi === "oh" ? "var(--svg-hi)" : "var(--svg-o)";
+    return `
+    <svg viewBox="0 0 230 205" xmlns="http://www.w3.org/2000/svg" aria-label="L-malát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="110" y1="44" x2="110" y2="62" />
+        <line x1="110" y1="84" x2="110" y2="114" />
+        <line x1="110" y1="136" x2="110" y2="154" />
+        <line x1="98" y1="74" x2="68" y2="74" />
+        <line x1="122" y1="74" x2="152" y2="74" stroke="${ohColor}" stroke-width="2.4" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="110" y="34" fill="var(--svg-o)">COO⁻</text>
+        <text x="56" y="79" fill="var(--muted)">H</text>
+        <text x="110" y="79">C</text>
+        <text x="168" y="79" fill="${ohColor}">OH</text>
+        <text x="110" y="129">CH₂</text>
+        <text x="110" y="174" fill="var(--svg-o)">COO⁻</text>
+      </g>
+    </svg>`;
+  }
+};
+
+function noteWithDetail(title, detail) {
+  return `${title}<ul class="sub-note"><li>${detail}</li></ul>`;
+}
+
+// === Datový model: 8 kroků citrátového cyklu ===
+const STEPS = [
+  {
+    n: 1,
+    cat: "cond",
+    catLabel: "Fáze 1 · Vstup 2C (4C + 2C → 6C)",
+    shortTag: "Citrát",
+    typeCz: "Kondenzace",
+    typeEn: "Condensation",
+    enzymeCz: "Citrát-syntáza",
+    enzymeEn: "Citrate synthase",
+    reversible: false,
+    mult: 1,
+    reactants: [
+      { key: "oxaloacetate", hi: "c2", cz: "Oxalacetát", en: "Oxaloacetate" },
+      { key: "acetyl_coa", cz: "Acetyl-CoA", en: "Acetyl-CoA" }
+    ],
+    products: [
+      { key: "citrate", cz: "Citrát", en: "Citrate" }
+    ],
+    cofactors: [
+      { text: "+ H₂O", cls: "hi" },
+      { text: "− CoA-SH", cls: "out" }
+    ],
+    mechanism: "Methylová skupina acetyl-CoA kondenzuje s karbonylovým uhlíkem (C2) oxalacetátu za vzniku meziproduktu citryl-CoA. Následná hydrolýza vysokoenergetické thioesterové vazby pomocí vody (H₂O) uvolní volný koenzym A (CoA-SH) a vznikne šestihlíkatý citrát.",
+    notes: [
+      noteWithDetail("Nevratný krok.", "Hydrolýza thioesterové vazby citryl-CoA uvolňuje velké množství energie (ΔG°' ≈ −31,5 kJ/mol), takže rovnováha leží téměř úplně na straně citrátu."),
+      "Vstup dvouuhlíkaté acetylové jednotky do cyklu (4C + 2C → 6C).",
+      noteWithDetail("Indukované přizpůsobení enzymu.", "Navázání oxalacetátu vyvolá konformační změnu, která vytvoří vazebné místo pro acetyl-CoA a brání jeho zbytečné hydrolýze.")
+    ]
+  },
+  {
+    n: 2,
+    cat: "cond",
+    catLabel: "Fáze 1 · Izomerace (6C)",
+    shortTag: "Izocitrát",
+    typeCz: "Izomerace",
+    typeEn: "Isomerization",
+    enzymeCz: "Akonitáza",
+    enzymeEn: "Aconitase / Aconitate hydratase",
+    reversible: true,
+    mult: 1,
+    reactants: [
+      { key: "citrate", hi: "oh", cz: "Citrát", en: "Citrate" }
+    ],
+    products: [
+      { key: "isocitrate", hi: "oh", cz: "Izocitrát", en: "Isocitrate" }
+    ],
+    cofactors: [],
+    mechanism: "Citrát je terciární alkohol, který nelze přímo oxidovat bez rozštěpení uhlíkové kostry. Akonitáza proto nejprve odštěpí molekulu vody (dehydratace) za vzniku meziproduktu cis-akonitátu a poté vodu opět naváže v opačné orientaci (rehydratace), čímž přesune −OH skupinu na sousední uhlík za vzniku sekundárního alkoholu izocitrátu.",
+    notes: [
+      noteWithDetail("Vratný krok.", "Standardní ΔG°' je mírně kladná, ale rychlá spotřeba izocitrátu v kroku 3 udržuje jeho nízkou koncentraci a táhne reakci vpřed."),
+      "Probíhá přes enzymem vázaný nenasycený meziprodukt cis-akonitát.",
+      noteWithDetail("Obsahuje železo-sirný klastr [4Fe–4S].", "Klastr se neúčastní redoxní reakce, ale koordinuje substrát a usnadňuje odštěpení i znovunavázání −OH skupiny.")
+    ]
+  },
+  {
+    n: 3,
+    cat: "decarb",
+    catLabel: "Fáze 2 · Dekarboxylace (6C → 5C)",
+    shortTag: "α-KG",
+    typeCz: "První oxidační dekarboxylace",
+    typeEn: "First oxidative decarboxylation",
+    enzymeCz: "Izocitrát-dehydrogenáza",
+    enzymeEn: "Isocitrate dehydrogenase",
+    reversible: false,
+    mult: 1,
+    reactants: [
+      { key: "isocitrate", hi: "decarb", cz: "Izocitrát", en: "Isocitrate" }
+    ],
+    products: [
+      { key: "akg", hi: "c2", cz: "α-Ketoglutarát", en: "α-Ketoglutarate / 2-Oxoglutarate" }
+    ],
+    cofactors: [
+      { text: "NAD⁺ → NADH + H⁺", cls: "" },
+      { text: "− CO₂", cls: "out" }
+    ],
+    mechanism: "Sekundární hydroxylová skupina izocitrátu se nejprve oxiduje na ketoskupinu za přenosu elektronů na NAD⁺ (vzniká NADH + H⁺ a nestabilní β-ketokyselinový meziprodukt oxalsukcinát). Z meziproduktu se vzápětí odštěpí střední karboxylová skupina jako první molekula CO₂ a vznikne pětihlíkatý α-ketoglutarát.",
+    notes: [
+      noteWithDetail("Nevratný krok.", "Výrazně exergonní přeměna; odštěpení CO₂ posouvá rovnováhu jednosměrně k α-ketoglutarátu."),
+      "První uvolnění CO₂ a první zisk NADH v cyklu.",
+      noteWithDetail("Hlavní regulační uzel cyklu.", "Enzym je alostericky aktivován ADP (signál nedostatku energie) a inhibován přebytkem ATP a NADH.")
+    ]
+  },
+  {
+    n: 4,
+    cat: "decarb",
+    catLabel: "Fáze 2 · Dekarboxylace (5C → 4C)",
+    shortTag: "Sukc.-CoA",
+    typeCz: "Druhá oxidační dekarboxylace",
+    typeEn: "Second oxidative decarboxylation",
+    enzymeCz: "α-Ketoglutarát-dehydrogenázový komplex",
+    enzymeEn: "α-Ketoglutarate dehydrogenase complex",
+    reversible: false,
+    mult: 1,
+    reactants: [
+      { key: "akg", hi: "decarb", cz: "α-Ketoglutarát", en: "α-Ketoglutarate / 2-Oxoglutarate" }
+    ],
+    products: [
+      { key: "succinyl_coa", cz: "Sukcinyl-CoA", en: "Succinyl-CoA" }
+    ],
+    cofactors: [
+      { text: "NAD⁺ → NADH + H⁺", cls: "" },
+      { text: "+ CoA-SH", cls: "hi" },
+      { text: "− CO₂", cls: "out" }
+    ],
+    mechanism: "Multienzymový komplex odštěpí z α-ketoglutarátu druhou molekulu CO₂ a zbývající čtyřuhlíkatou sukcinylovou skupinu oxiduje za současného navázání koenzymu A (CoA-SH) do vysokoenergetické thioesterové vazby. Uvolněné elektrony redukují NAD⁺ na druhou molekulu NADH + H⁺.",
+    notes: [
+      noteWithDetail("Nevratný krok.", "Silně exergonní krok (ΔG°' ≈ −33 kJ/mol); rovnováha leží zcela na straně sukcinyl-CoA."),
+      "Druhý výstup CO₂ a druhý zisk NADH; uhlíkový skelet se zkracuje zpět na 4 uhlíky.",
+      noteWithDetail("Analogie k pyruvátdehydrogenáze.", "Komplex používá stejnou sadu kofaktorů (TPP, lipoát, CoA, FAD, NAD⁺) a je inhibován svými produkty (sukcinyl-CoA, NADH).")
+    ]
+  },
+  {
+    n: 5,
+    cat: "regen",
+    catLabel: "Fáze 3 · Regenerace (4C)",
+    shortTag: "Sukcinát",
+    typeCz: "Substrátová fosforylace",
+    typeEn: "Substrate-level phosphorylation",
+    enzymeCz: "Sukcinyl-CoA-syntetáza",
+    enzymeEn: "Succinyl-CoA synthetase / Succinate-CoA ligase",
+    reversible: true,
+    mult: 1,
+    reactants: [
+      { key: "succinyl_coa", cz: "Sukcinyl-CoA", en: "Succinyl-CoA" }
+    ],
+    products: [
+      { key: "succinate", cz: "Sukcinát", en: "Succinate" }
+    ],
+    cofactors: [
+      { text: "GDP + Pᵢ → GTP", cls: "" },
+      { text: "− CoA-SH", cls: "out" }
+    ],
+    mechanism: "Anorganický fosfát (Pᵢ) vytěsní ze sukcinyl-CoA volný CoA-SH za vzniku vysokoenergetického meziproduktu sukcinylfosfátu. Fosfátová skupina se přenese přes fosforylovaný histidin enzymu na GDP (případně ADP), čímž vzniká GTP (nebo ATP) a symetrický čtyřuhlíkatý sukcinát.",
+    notes: [
+      noteWithDetail("Vratný krok.", "Energie uvolněná štěpením thioesteru téměř přesně pokrývá energii potřebnou ke vzniku GTP/ATP (ΔG°' ≈ −3 kJ/mol)."),
+      "Jediný krok cyklu s přímou tvorbou nukleosidtrifosfátu (substrátová fosforylace).",
+      noteWithDetail("GTP a ATP jsou energeticky ekvivalentní.", "Koncový fosfát lze snadno přenést z GTP na ADP pomocí nukleosiddifosfátkinázy.")
+    ]
+  },
+  {
+    n: 6,
+    cat: "regen",
+    catLabel: "Fáze 3 · Regenerace (4C)",
+    shortTag: "Fumarát",
+    typeCz: "Oxidace sukcinátu",
+    typeEn: "Oxidation of succinate",
+    enzymeCz: "Sukcinát-dehydrogenáza",
+    enzymeEn: "Succinate dehydrogenase",
+    reversible: true,
+    mult: 1,
+    reactants: [
+      { key: "succinate", cz: "Sukcinát", en: "Succinate" }
+    ],
+    products: [
+      { key: "fumarate", hi: "db", cz: "Fumarát", en: "Fumarate" }
+    ],
+    cofactors: [
+      { text: "FAD → FADH₂", cls: "" }
+    ],
+    mechanism: "Ze dvou středních methylenových skupin (−CH₂−CH₂−) sukcinátu se odstraní dva atomy vodíku (2 e⁻ a 2 H⁺) za vzniku trans-dvojné vazby ve fumarátu. Protože oxidace jednoduché vazby C–C na C=C neposkytuje dost energie k redukci NAD⁺, akceptorem elektronů je kovalentně vázaný FAD, který se redukuje na FADH₂.",
+    notes: [
+      noteWithDetail("Vratný krok.", "Změna volné energie ΔG°' se blíží nule, reakce probíhá blízko rovnováhy."),
+      noteWithDetail("Součást dýchacího řetězce.", "Jako jediný enzym cyklu je zabudována ve vnitřní mitochondriální membráně (Komplex II) a předává elektrony přímo ubichinonu."),
+      "Vzniká výhradně trans-izomer (fumarát)."
+    ]
+  },
+  {
+    n: 7,
+    cat: "regen",
+    catLabel: "Fáze 3 · Regenerace (4C)",
+    shortTag: "L-Malát",
+    typeCz: "Hydratace fumarátu",
+    typeEn: "Hydration of fumarate",
+    enzymeCz: "Fumaráza",
+    enzymeEn: "Fumarase / Fumarate hydratase",
+    reversible: true,
+    mult: 1,
+    reactants: [
+      { key: "fumarate", hi: "db", cz: "Fumarát", en: "Fumarate" }
+    ],
+    products: [
+      { key: "malate", hi: "oh", cz: "L-Malát", en: "L-Malate" }
+    ],
+    cofactors: [
+      { text: "+ H₂O", cls: "hi" }
+    ],
+    mechanism: "Na trans-dvojnou vazbu fumarátu se stereospecificky aduje molekula vody (H₂O): nejprve se naváže hydroxidový ion (OH⁻) přes karbaniontový přechodový stav a následně proton (H⁺) z opačné strany dvojné vazby za vzniku L-malátu.",
+    notes: [
+      noteWithDetail("Vratný krok.", "Malá změna volné energie (ΔG°' ≈ −3,8 kJ/mol) umožňuje snadný průběh oběma směry."),
+      noteWithDetail("Přísná stereospecificita.", "Hydratací fumarátu vzniká výhradně L-malát; enzym nezpracovává cis-izomer ani D-malát.")
+    ]
+  },
+  {
+    n: 8,
+    cat: "regen",
+    catLabel: "Fáze 3 · Regenerace (4C)",
+    shortTag: "Oxalacetát",
+    typeCz: "Regenerace oxalacetátu",
+    typeEn: "Regeneration of oxaloacetate",
+    enzymeCz: "Malát-dehydrogenáza",
+    enzymeEn: "Malate dehydrogenase",
+    reversible: true,
+    mult: 1,
+    reactants: [
+      { key: "malate", hi: "oh", cz: "L-Malát", en: "L-Malate" }
+    ],
+    products: [
+      { key: "oxaloacetate", hi: "c2", cz: "Oxalacetát", en: "Oxaloacetate" }
+    ],
+    cofactors: [
+      { text: "NAD⁺ → NADH + H⁺", cls: "" }
+    ],
+    mechanism: "Sekundární hydroxylová skupina na uhlíku C2 L-malátu se oxiduje na ketoskupinu (−C(=O)−) za redukce třetí molekuly NAD⁺ na NADH + H⁺. Tím se obnoví výchozí čtyřuhlíkatý oxalacetát, který může okamžitě kondenzovat s další molekulou acetyl-CoA.",
+    notes: [
+      noteWithDetail("Vratný krok.", "Standardní ΔG°' je silně kladná (+29,7 kJ/mol), ale v buňce běží reakce vpřed díky velmi nízké koncentraci oxalacetátu, který okamžitě odebírá nevratný krok 1."),
+      "Třetí a poslední zisk NADH v jednom otočení cyklu.",
+      "Uzavírá celý cyklus obnovením akceptoru pro acetyl-CoA."
+    ]
+  }
+];
+
+const UNIQUE_MOLS = [
+  { key: "oxaloacetate", cz: "Oxalacetát" },
+  { key: "acetyl_coa", cz: "Acetyl-CoA" },
+  { key: "citrate", cz: "Citrát" },
+  { key: "isocitrate", cz: "Izocitrát" },
+  { key: "akg", cz: "α-Ketoglutarát" },
+  { key: "succinyl_coa", cz: "Sukcinyl-CoA" },
+  { key: "succinate", cz: "Sukcinát" },
+  { key: "fumarate", cz: "Fumarát" },
+  { key: "malate", cz: "L-Malát" }
+];
+
+// === Stav aplikace ===
+let currentStep = 0;
+let quizState = { mode: "mixed", questions: [], idx: 0, score: 0, answered: false };
+
+// === Přepínání motivu a záložek ===
+document.getElementById("themeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "quiz" && quizState.questions.length === 0) {
+      startQuiz(quizState.mode);
+    }
+  });
+});
+
+// === Průvodce (kroky 1–8) ===
+function renderStepper() {
+  const el = document.getElementById("stepper");
+  el.innerHTML = STEPS.map((s, i) => {
+    const activeCls = i === currentStep ? "active" : "";
+    return `
+      <button class="step-chip cat-${s.cat} ${activeCls}" data-idx="${i}">
+        <span class="num">${s.n}</span>
+        <span class="tag">${s.shortTag}</span>
+      </button>`;
+  }).join("");
+
+  el.querySelectorAll(".step-chip").forEach(ch => {
+    ch.addEventListener("click", () => {
+      currentStep = Number(ch.dataset.idx);
+      renderGuide();
+    });
+  });
+}
+
+function renderMolList(list) {
+  const dualCls = list.length > 1 ? "dual" : "";
+  const items = list.map((m, idx) => {
+    const plus = idx > 0 ? '<div style="font-weight:800;font-size:1.2rem;color:var(--accent)">+</div>' : "";
+    const sub = m.sub ? `<div class="mol-subnote">${m.sub}</div>` : "";
+    return `
+      ${plus}
+      <div class="mol-svg-wrap">${SVG_MOLS[m.key](m.hi || "")}</div>
+      <div class="mol-name">${m.cz}</div>
+      <div class="mol-en">(${m.en})</div>
+      ${sub}`;
+  }).join("");
+  return `<div class="mol-box ${dualCls}">${items}</div>`;
+}
+
+function makeMarker(id, colorVar) {
+  return `
+    <marker id="${id}" viewBox="0 0 12 10" refX="2.5" refY="5" markerWidth="18" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0,0.6 L 11,5 L 0,9.4 L 2.6,5 Z" fill="var(${colorVar})"/>
+    </marker>`;
+}
+
+function makePill(cx, cyText, text, colorVar, bgVar, fontSize) {
+  const w = Math.max(42, Math.round(text.length * (fontSize * 0.62) + 18));
+  return `
+    <rect x="${cx - w / 2}" y="${cyText - 15}" width="${w}" height="22" rx="11" fill="var(${bgVar})" stroke="var(${colorVar})" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="${cx}" y="${cyText}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="${fontSize}" font-weight="700" fill="var(${colorVar})">${text}</text>`;
+}
+
+function renderArrowSvg(s) {
+  const pairItem = s.cofactors.find(c => c.cls === "");
+  const inItem = s.cofactors.find(c => c.cls === "hi");
+  const outItem = s.cofactors.find(c => c.cls === "out");
+
+  const cy = pairItem ? 66 : 22;
+  let bottomSpace = 22;
+  if (inItem || outItem) bottomSpace = 76;
+  else if (s.reversible) bottomSpace = 28;
+  const h = cy + bottomSpace;
+  const uid = "s" + s.n;
+
+  const defs = `
+    <defs>
+      ${makeMarker("mk-main-" + uid, "--accent")}
+      ${makeMarker("mk-amber-" + uid, "--amber")}
+      ${makeMarker("mk-in-" + uid, "--emerald")}
+      ${makeMarker("mk-out-" + uid, "--rose")}
+    </defs>`;
+
+  let mainArrow;
+  if (s.reversible) {
+    mainArrow = `
+      <path d="M 222,${cy + 13} L 14,${cy + 13} L 32,${cy + 23}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" opacity="0.42"/>
+      <path d="M 14,${cy} L 222,${cy} L 204,${cy - 10}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="miter"/>`;
+  } else {
+    mainArrow = `<line x1="14" y1="${cy}" x2="207" y2="${cy}" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="butt" marker-end="url(#mk-main-${uid})"/>`;
+  }
+
+  let topArc = "";
+  if (pairItem) {
+    topArc = `
+      <path d="M 24,16 Q 120,104 205,22" fill="none" stroke="var(--amber)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-amber-${uid})"/>
+      ${makePill(120, 30, pairItem.text, "--amber", "--amber-soft", 11.2)}`;
+  }
+
+  let inCurve = "";
+  if (inItem) {
+    const label = inItem.text.replace(/^\+\s*/, "");
+    const labelX = outItem ? 78 : 96;
+    inCurve = `
+      <path d="M 34,${cy + 64} Q 52,${cy} 102,${cy}" fill="none" stroke="var(--emerald)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-in-${uid})"/>
+      ${makePill(labelX, cy + 56, label, "--emerald", "--emerald-soft", 11.5)}`;
+  }
+
+  let outCurve = "";
+  if (outItem) {
+    const label = outItem.text.replace(/^−\s*/, "");
+    const labelX = inItem ? 156 : 150;
+    outCurve = `
+      <path d="M 126,${cy} Q 186,${cy} 202,${cy + 46}" fill="none" stroke="var(--rose)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-out-${uid})"/>
+      ${makePill(labelX, cy + 56, label, "--rose", "--rose-soft", 11.5)}`;
+  }
+
+  return `
+    <svg class="arrow-svg" viewBox="0 0 240 ${h}" shape-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg">
+      ${defs}
+      ${topArc}
+      ${mainArrow}
+      ${inCurve}
+      ${outCurve}
+    </svg>`;
+}
+
+function highlightEnzyme(name) {
+  return name.replace(/(dehydrogenázový komplex|dehydrogenáza|syntetáza|syntáza|akonitáza|fumaráza)$/i, '<span class="enz-type">$1</span>');
+}
+
+function renderGuide() {
+  renderStepper();
+  const s = STEPS[currentStep];
+
+  let badgeClass = "";
+  if (s.cat === "cond") badgeClass = "cond";
+  else if (s.cat === "decarb") badgeClass = "decarb";
+
+  document.getElementById("stageCard").innerHTML = `
+    <div class="stage-header">
+      <div class="stage-title">
+        <span class="step-badge ${badgeClass}">Krok ${s.n} / ${STEPS.length}</span>
+        <h2>${s.typeCz} <span style="color:var(--muted);font-weight:500;font-size:0.95rem">(${s.typeEn})</span></h2>
+      </div>
+      <span class="form-badge">${s.catLabel}</span>
+    </div>
+
+    <div class="reaction-stage">
+      ${renderMolList(s.reactants)}
+      <div class="arrow-col">
+        <div class="enzyme-pill">
+          ${highlightEnzyme(s.enzymeCz)}
+          <span class="en">(${s.enzymeEn})</span>
+        </div>
+        ${renderArrowSvg(s)}
+      </div>
+      ${renderMolList(s.products)}
+    </div>
+
+    <div class="mech-grid">
+      <div class="info-panel">
+        <h3>Mechanismus</h3>
+        <p>${s.mechanism}</p>
+      </div>
+      <div class="info-panel">
+        <h3>Klíčové body</h3>
+        <ul>${s.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+      </div>
+    </div>`;
+
+  document.getElementById("btnPrev").disabled = currentStep === 0;
+  document.getElementById("btnNext").disabled = currentStep === STEPS.length - 1;
+}
+
+function moveStep(delta) {
+  const next = currentStep + delta;
+  if (next >= 0 && next < STEPS.length) {
+    currentStep = next;
+    renderGuide();
+  }
+}
+
+document.getElementById("btnPrev").addEventListener("click", () => moveStep(-1));
+document.getElementById("btnNext").addEventListener("click", () => moveStep(1));
+
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("view-guide").classList.contains("active")) return;
+  if (e.key === "ArrowRight") moveStep(1);
+  else if (e.key === "ArrowLeft") moveStep(-1);
+});
+
+// === Kvíz ABCD ===
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function renderQuizSide(list) {
+  return list
+    .map(m => SVG_MOLS[m.key](m.hi || ""))
+    .join('<div style="font-size:1.3rem;font-weight:800;color:var(--accent)">+</div>');
+}
+
+function buildEnzymeQuestions() {
+  return STEPS.map(s => {
+    const distractors = shuffle(STEPS.filter(x => x.n !== s.n)).slice(0, 3);
+    const opts = shuffle([s, ...distractors]);
+    const reactNames = s.reactants.map(r => r.cz).join(" + ");
+    const prodNames = s.products.map(p => p.cz).join(" + ");
+    return {
+      q: `Který enzym katalyzuje krok ${s.n} citrátového cyklu zobrazený níže?`,
+      visual: `
+        ${renderQuizSide(s.reactants)}
+        <div style="font-size:1.7rem;font-weight:800;color:var(--accent)">→</div>
+        ${renderQuizSide(s.products)}`,
+      options: opts.map(o => o.enzymeCz),
+      correct: opts.findIndex(o => o.n === s.n),
+      explain: `Krok ${s.n} katalyzuje ${s.enzymeCz}: ${reactNames} → ${prodNames}.`
+    };
+  });
+}
+
+function buildStructureQuestions() {
+  return UNIQUE_MOLS.map(m => {
+    const distractors = shuffle(UNIQUE_MOLS.filter(x => x.key !== m.key)).slice(0, 3);
+    const opts = shuffle([m, ...distractors]);
+    return {
+      q: "Která látka citrátového cyklu je zobrazena na tomto strukturním vzorci?",
+      visual: SVG_MOLS[m.key](),
+      options: opts.map(o => o.cz),
+      correct: opts.findIndex(o => o.key === m.key),
+      explain: `Správně: ${m.cz}.`
+    };
+  });
+}
+
+function startQuiz(mode) {
+  let pool;
+  if (mode === "enzyme") pool = shuffle(buildEnzymeQuestions());
+  else if (mode === "structure") pool = shuffle(buildStructureQuestions()).slice(0, 10);
+  else pool = shuffle([...buildEnzymeQuestions(), ...buildStructureQuestions()]).slice(0, 10);
+
+  quizState = { mode, questions: pool, idx: 0, score: 0, answered: false };
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const card = document.getElementById("quizCard");
+  const total = quizState.questions.length;
+  document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
+
+  if (quizState.idx >= total) {
+    document.getElementById("qProgress").textContent = `Hotovo (${total} / ${total})`;
+    const pct = Math.round((quizState.score / total) * 100);
+    const msg = pct >= 80 ? "Výborně! Citrátový cyklus máš pevně v ruce." : "Zkus si projít průvodce a dát si kvíz znovu.";
+    card.innerHTML = `
+      <div style="text-align:center;padding:24px 10px">
+        <h2 style="margin:0 0 8px;font-size:1.5rem">Výsledek kvízu: ${quizState.score} / ${total} (${pct} %)</h2>
+        <p style="color:var(--muted);margin-bottom:20px">${msg}</p>
+        <button class="btn primary" id="btnReplayQuiz">Spustit znovu</button>
+      </div>`;
+    document.getElementById("btnReplayQuiz").addEventListener("click", () => startQuiz(quizState.mode));
+    return;
+  }
+
+  document.getElementById("qProgress").textContent = `Otázka ${quizState.idx + 1} / ${total}`;
+  const item = quizState.questions[quizState.idx];
+  const visualHtml = item.visual ? `<div class="quiz-visual">${item.visual}</div>` : "";
+  const optionsHtml = item.options
+    .map((opt, i) => `<button class="opt-btn" data-i="${i}">${String.fromCharCode(65 + i)}) ${opt}</button>`)
+    .join("");
+
+  card.innerHTML = `
+    <p class="quiz-q">${item.q}</p>
+    ${visualHtml}
+    <div class="quiz-options">${optionsHtml}</div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="btn primary" id="btnNextQ" style="display:none">Další otázka →</button>
+    </div>`;
+
+  card.querySelectorAll(".opt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const chosen = Number(btn.dataset.i);
+      const isRight = chosen === item.correct;
+      if (isRight) quizState.score++;
+      document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
+
+      card.querySelectorAll(".opt-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correct) b.classList.add("correct");
+        else if (i === chosen) b.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("qFeedback");
+      fb.innerHTML = `<strong>${isRight ? "✓ Správně!" : "✗ Špatně."}</strong> ${item.explain}`;
+      fb.style.borderLeftColor = isRight ? "var(--emerald)" : "var(--rose)";
+      fb.classList.add("show");
+      document.getElementById("btnNextQ").style.display = "inline-block";
+    });
+  });
+
+  document.getElementById("btnNextQ").addEventListener("click", () => {
+    quizState.idx++;
+    quizState.answered = false;
+    renderQuiz();
+  });
+}
+
+document.querySelectorAll(".quiz-mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".quiz-mode-btn").forEach(b => b.classList.remove("primary"));
+    btn.classList.add("primary");
+    startQuiz(btn.dataset.mode);
+  });
+});
+
+document.getElementById("btnRestartQuiz").addEventListener("click", () => startQuiz(quizState.mode));
+
+renderGuide();
+</script>
+</body>
+</html>
