@@ -320,6 +320,7 @@
   .arrow-svg { width: 240px; max-width: 100%; height: auto; display: block; }
 
   .mech-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 16px; }
+  .mech-left { display: flex; flex-direction: column; gap: 14px; }
   .info-panel {
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -424,11 +425,104 @@
   }
   .quiz-feedback.show { display: block; animation: fadeIn 0.2s ease; }
 
+  /* Doplň krok (Drag & Drop) */
+  .fill-stage-wrap { margin-bottom: 18px; }
+  .btn-shuffle-toggle {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn-shuffle-toggle:hover { border-color: var(--accent); color: var(--text); }
+  .btn-shuffle-toggle.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .drop-slot {
+    width: 100%;
+    border: 2px dashed var(--border);
+    background: var(--surface-2);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .drop-slot.mol-slot { min-height: 215px; padding: 12px; }
+  .drop-slot.enz-slot { min-height: 58px; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; }
+  .drop-slot.drag-over { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+  .drop-slot.filled { border-style: solid; border-color: var(--accent); cursor: pointer; }
+  .drop-slot.filled:hover:not(.locked) { border-color: var(--amber); }
+  .drop-slot.correct { border-style: solid; border-color: var(--emerald); background: var(--emerald-soft); }
+  .drop-slot.wrong { border-style: solid; border-color: var(--rose); background: var(--rose-soft); }
+  .drop-slot.locked { cursor: default; }
+  .drop-slot svg { max-width: 100%; height: auto; display: block; pointer-events: none; }
+  .slot-placeholder { font-size: 0.82rem; color: var(--muted); font-weight: 600; pointer-events: none; }
+  .slot-remove-hint { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  .bank-block {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .bank-title {
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .bank-mols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .bank-enzs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .drag-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    user-select: none;
+    transition: all 0.16s ease;
+    text-align: center;
+  }
+  .drag-card.mol-card { min-height: 148px; }
+  .drag-card.enz-card { min-height: 48px; font-weight: 700; font-size: 0.9rem; color: var(--text); }
+  .drag-card svg { max-width: 185px; max-height: 128px; width: auto; height: auto; pointer-events: none; }
+  .drag-card:hover:not(.used) { border-color: var(--accent); transform: translateY(-2px); }
+  .drag-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+  .drag-card.used { opacity: 0.28; cursor: default; pointer-events: none; }
+  .drag-card.dragging { opacity: 0.45; }
+  .fill-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
   @media (max-width: 960px) {
     .stepper { grid-template-columns: repeat(6, 1fr); }
     .reaction-stage { grid-template-columns: 1fr; }
     .mech-grid { grid-template-columns: 1fr; }
     .quiz-options { grid-template-columns: 1fr; }
+    .bank-mols { grid-template-columns: repeat(2, 1fr); }
+    .bank-enzs { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -442,7 +536,7 @@
 
   <div class="nav-tabs" role="tablist">
     <button class="tab-btn active" data-tab="guide">1. Průvodce (1–11)</button>
-    <button class="tab-btn" data-tab="quiz">2. Kvíz ABCD</button>
+    <button class="tab-btn" data-tab="quiz">2. Kvíz</button>
   </div>
 
   <button class="theme-btn" id="themeToggle" title="Přepnout světlý / tmavý režim">☀️ / 🌙</button>
@@ -486,6 +580,7 @@
         <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
         <button class="btn quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
         <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
+        <button class="btn quiz-mode-btn" data-mode="fill">Doplň krok</button>
       </div>
       <div class="quiz-stats">
         <span id="qProgress">Otázka 1 / 10</span>
@@ -1077,6 +1172,7 @@ const UNIQUE_MOLS = [
 
 // === Stav aplikace ===
 let currentStep = 0;
+let fillRandom = false;
 let quizState = { mode: "mixed", questions: [], idx: 0, score: 0, answered: false };
 
 // === Přepínání motivu a záložek ===
@@ -1146,7 +1242,7 @@ function makePill(cx, cyText, text, colorVar, bgVar, fontSize) {
     <text x="${cx}" y="${cyText}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="${fontSize}" font-weight="700" fill="var(${colorVar})">${text}</text>`;
 }
 
-function renderArrowSvg(s) {
+function renderArrowSvg(s, prefix = "g") {
   const pairItem = s.cofactors.find(c => c.cls === "");
   const inItem = s.cofactors.find(c => c.cls === "hi");
   const outItem = s.cofactors.find(c => c.cls === "out");
@@ -1156,7 +1252,7 @@ function renderArrowSvg(s) {
   if (inItem || outItem) bottomSpace = 76;
   else if (s.reversible) bottomSpace = 28;
   const h = cy + bottomSpace;
-  const uid = "s" + s.n;
+  const uid = prefix + s.n;
 
   const defs = `
     <defs>
@@ -1210,6 +1306,50 @@ function renderArrowSvg(s) {
     </svg>`;
 }
 
+const ENZYME_TYPES = {
+  "karboxyláza": {
+    name: "Karboxyláza",
+    desc: "Připojuje na substrát karboxylovou skupinu z CO₂ (resp. hydrogenuhličitanu HCO₃⁻), obvykle za spotřeby ATP a s koenzymem biotinem."
+  },
+  "karboxykináza": {
+    name: "Karboxykináza",
+    desc: "Současně odštěpuje CO₂ (dekarboxylace) a připojuje na substrát fosfátovou skupinu (zde z GTP) – spojuje tak účinek dekarboxylázy a kinázy."
+  },
+  "fosfatáza": {
+    name: "Fosfatáza",
+    desc: "Odštěpuje ze substrátu fosfátovou skupinu (Pᵢ) pomocí molekuly vody (hydrolýza), na rozdíl od kinázy tedy netvoří ATP."
+  },
+  "kináza": {
+    name: "Kináza",
+    desc: "Enzym, který připojuje na cílovou molekulu (substrát) výhradně fosfátovou skupinu (PO₄³⁻) – reakci však umí katalyzovat i opačně, takže fosfátovou skupinu dokáže ze substrátu i odebírat."
+  },
+  "izomeráza": {
+    name: "Izomeráza",
+    desc: "Nepřipojuje ani neodebírá žádné atomy z okolí – pouze „přeskládá“ atomy uvnitř jedné jediné molekuly."
+  },
+  "aldoláza": {
+    name: "Aldoláza",
+    desc: "Štěpí jednu molekulu na dvě menší rozštěpením vazby C–C bez použití vody (a katalyzuje i opačnou reakci – spojení dvou molekul v jednu)."
+  },
+  "dehydrogenáza": {
+    name: "Dehydrogenáza",
+    desc: "Odebírá ze substrátu vodíky (elektrony) a přenáší je na koenzym (např. NAD⁺ → NADH + H⁺), čímž substrát oxiduje – reakci umí katalyzovat i opačně (redukce substrátu)."
+  },
+  "mutáza": {
+    name: "Mutáza",
+    desc: "Typ izomerázy, který přesouvá určitou funkční skupinu (nejčastěji fosfátovou) z jednoho místa na jiné v rámci téže molekuly."
+  },
+  "enoláza": {
+    name: "Enoláza",
+    desc: "Odštěpuje z molekuly vodu (H₂O) za vzniku dvojné vazby (dehydratace); umí i opačnou reakci (připojit molekulu vody za zrušení dvojné vazby (hydratace))."
+  }
+};
+
+function getEnzymeTypeInfo(enzymeCz) {
+  const m = enzymeCz.match(/(karboxykináza|karboxyláza|fosfatáza|kináza|izomeráza|dehydrogenáza|mutáza|aldoláza|enoláza)$/i);
+  return m ? ENZYME_TYPES[m[1].toLowerCase()] : null;
+}
+
 function highlightEnzyme(name) {
   return name.replace(/(karboxykináza|karboxyláza|fosfatáza|kináza|izomeráza|dehydrogenáza|mutáza|aldoláza|enoláza)$/i, '<span class="enz-type">$1</span>');
 }
@@ -1217,12 +1357,18 @@ function highlightEnzyme(name) {
 function renderGuide() {
   renderStepper();
   const s = STEPS[currentStep];
+  const enzInfo = getEnzymeTypeInfo(s.enzymeCz);
 
   let badgeClass = "";
   if (s.cat === "join") badgeClass = "join";
   else if (s.cat === "open") badgeClass = "open";
 
   const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+  const enzPanelHtml = enzInfo ? `
+        <div class="info-panel">
+          <h3>Enzym · <span class="enz-type">${enzInfo.name}</span></h3>
+          <p>${enzInfo.desc}</p>
+        </div>` : "";
 
   document.getElementById("stageCard").innerHTML = `
     <div class="stage-header">
@@ -1247,9 +1393,11 @@ function renderGuide() {
     </div>
 
     <div class="mech-grid">
-      <div class="info-panel">
-        <h3>Mechanismus</h3>
-        <p>${s.mechanism}</p>
+      <div class="mech-left">
+        <div class="info-panel">
+          <h3>Mechanismus</h3>
+          <p>${s.mechanism}</p>
+        </div>${enzPanelHtml}
       </div>
       <div class="info-panel">
         <h3>Klíčové body</h3>
@@ -1278,7 +1426,23 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft") moveStep(-1);
 });
 
-// === Kvíz ABCD ===
+// === Kvíz (ABCD + Doplň krok) ===
+const MOL_GROUP = {
+  pyruvate: "open34",
+  oxaloacetate: "open34",
+  pep: "open34",
+  pg2: "open34",
+  pg3: "open34",
+  bpg13: "open34",
+  gap: "open34",
+  dhap: "open34",
+  fbp_open: "open6",
+  fbp_cyclic: "cyclic6",
+  f6p: "cyclic6",
+  g6p: "cyclic6",
+  glucose: "cyclic6"
+};
+
 function shuffle(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -1293,6 +1457,7 @@ function buildEnzymeQuestions() {
     const distractors = shuffle(STEPS.filter(x => x.n !== s.n)).slice(0, 3);
     const opts = shuffle([s, ...distractors]);
     return {
+      type: "abcd",
       q: `Který enzym katalyzuje krok ${s.n} (${s.typeCz})?`,
       visual: `
         ${SVG_MOLS[s.reactants[0].key](s.reactants[0].hi || "")}
@@ -1310,6 +1475,7 @@ function buildStructureQuestions() {
     const distractors = shuffle(UNIQUE_MOLS.filter(x => x.key !== m.key)).slice(0, 3);
     const opts = shuffle([m, ...distractors]);
     return {
+      type: "abcd",
       q: "Který meziprodukt glukoneogeneze je zobrazen na tomto strukturním vzorci?",
       visual: SVG_MOLS[m.key](),
       options: opts.map(o => o.cz),
@@ -1319,14 +1485,350 @@ function buildStructureQuestions() {
   });
 }
 
+function buildFillStepQuestions() {
+  return STEPS.map(s => {
+    const requiredProds = s.products.map(m => ({
+      key: m.key,
+      hi: m.hi === "flip" ? "flip" : "",
+      cz: m.cz
+    }));
+    const excludeKeys = new Set([
+      ...s.reactants.map(m => m.key),
+      ...requiredProds.map(m => m.key)
+    ]);
+    if (excludeKeys.has("fbp_open")) excludeKeys.add("fbp_cyclic");
+    if (excludeKeys.has("fbp_cyclic")) excludeKeys.add("fbp_open");
+
+    const targetGroup = MOL_GROUP[requiredProds[0].key];
+    const poolGroup = targetGroup === "open6" ? "open34" : targetGroup;
+    const sameGroup = UNIQUE_MOLS.filter(m => !excludeKeys.has(m.key) && MOL_GROUP[m.key] === poolGroup);
+    const distractorMols = shuffle(sameGroup)
+      .slice(0, 3 - requiredProds.length)
+      .map(m => ({ key: m.key, hi: "", cz: m.cz }));
+
+    const molCards = shuffle([...requiredProds, ...distractorMols]).map((m, i) => ({
+      id: "m" + i,
+      key: m.key,
+      hi: m.hi,
+      cz: m.cz
+    }));
+
+    const distractorEnzs = shuffle(STEPS.filter(x => x.enzymeCz !== s.enzymeCz))
+      .slice(0, 2)
+      .map(x => x.enzymeCz);
+
+    const enzCards = shuffle([s.enzymeCz, ...distractorEnzs]).map((name, i) => ({
+      id: "e" + i,
+      name
+    }));
+
+    const slots = { enz: null };
+    s.products.forEach((_, i) => { slots["p-" + i] = null; });
+
+    return {
+      type: "fill",
+      step: s,
+      molCards,
+      enzCards,
+      slots,
+      status: {},
+      solved: false,
+      hadMistake: false,
+      selected: null
+    };
+  });
+}
+
 function startQuiz(mode) {
   let pool;
   if (mode === "enzyme") pool = shuffle(buildEnzymeQuestions());
   else if (mode === "structure") pool = shuffle(buildStructureQuestions()).slice(0, 10);
+  else if (mode === "fill") pool = fillRandom ? shuffle(buildFillStepQuestions()) : buildFillStepQuestions();
   else pool = shuffle([...buildEnzymeQuestions(), ...buildStructureQuestions()]).slice(0, 10);
 
   quizState = { mode, questions: pool, idx: 0, score: 0, answered: false };
   renderQuiz();
+}
+
+function renderFillStep(item, total) {
+  const card = document.getElementById("quizCard");
+  const s = item.step;
+  document.getElementById("qProgress").textContent = fillRandom
+    ? `Otázka ${quizState.idx + 1} / ${total}`
+    : `Krok ${s.n} / ${total}`;
+  document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
+
+  let badgeClass = "";
+  if (s.cat === "join") badgeClass = "join";
+  else if (s.cat === "open") badgeClass = "open";
+  const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+
+  const usedIds = new Set(Object.values(item.slots).filter(Boolean));
+  const allFilled = Object.values(item.slots).every(Boolean);
+
+  function renderMolSlot(slotId, placeholder) {
+    const cid = item.slots[slotId];
+    const mCard = cid ? item.molCards.find(c => c.id === cid) : null;
+    const st = item.status[slotId] || "";
+    const cls = ["drop-slot", "mol-slot", mCard ? "filled" : "", st, item.solved ? "locked" : ""].filter(Boolean).join(" ");
+    if (!mCard) {
+      return `<div class="${cls}" data-slot="${slotId}" data-accept="mol"><span class="slot-placeholder">${placeholder}</span></div>`;
+    }
+    const nameHtml = item.solved
+      ? `<div class="mol-name">${mCard.cz}</div>`
+      : `<div class="slot-remove-hint">Kliknutím vrátíš zpět</div>`;
+    return `
+      <div class="${cls}" data-slot="${slotId}" data-accept="mol" draggable="${!item.solved}">
+        <div class="mol-svg-wrap">${SVG_MOLS[mCard.key](mCard.hi)}</div>
+        ${nameHtml}
+      </div>`;
+  }
+
+  function renderEnzSlot() {
+    const cid = item.slots.enz;
+    const eCard = cid ? item.enzCards.find(c => c.id === cid) : null;
+    const st = item.status.enz || "";
+    const cls = ["drop-slot", "enz-slot", eCard ? "filled" : "", st, item.solved ? "locked" : ""].filter(Boolean).join(" ");
+    if (!eCard) {
+      return `<div class="${cls}" data-slot="enz" data-accept="enz"><span class="slot-placeholder">Přetáhni enzym</span></div>`;
+    }
+    const labelHtml = item.solved ? highlightEnzyme(eCard.name) : eCard.name;
+    const hintHtml = item.solved ? "" : `<div class="slot-remove-hint">Kliknutím vrátíš zpět</div>`;
+    return `<div class="${cls}" data-slot="enz" data-accept="enz" draggable="${!item.solved}"><div>${labelHtml}</div>${hintHtml}</div>`;
+  }
+
+  const productSlotsHtml = s.products
+    .map((_, i) => renderMolSlot("p-" + i, s.products.length > 1 ? `Přetáhni produkt ${i + 1}` : "Přetáhni produkt"))
+    .join('<div style="font-weight:800;font-size:1.2rem;color:var(--accent)">+</div>');
+
+  const molBankHtml = item.molCards.map(c => {
+    const isUsed = usedIds.has(c.id);
+    const isSel = item.selected && item.selected.kind === "mol" && item.selected.cardId === c.id;
+    const cls = ["drag-card", "mol-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
+    return `
+      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="mol" data-card="${c.id}">
+        ${SVG_MOLS[c.key](c.hi)}
+      </div>`;
+  }).join("");
+
+  const enzBankHtml = item.enzCards.map(c => {
+    const isUsed = usedIds.has(c.id);
+    const isSel = item.selected && item.selected.kind === "enz" && item.selected.cardId === c.id;
+    const cls = ["drag-card", "enz-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
+    return `
+      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="enz" data-card="${c.id}">
+        ${c.name}
+      </div>`;
+  }).join("");
+
+  const fbShow = item.solved || Object.values(item.status).includes("wrong");
+  let fbHtml = "";
+  let fbColor = "var(--accent)";
+  if (item.solved) {
+    fbColor = "var(--emerald)";
+    const reactNames = s.reactants.map(r => r.cz).join(" + ");
+    const prodNames = s.products.map(p => p.cz).join(" + ");
+    fbHtml = `<strong>✓ Správně!</strong> Krok ${s.n}: ${reactNames} → ${prodNames} (${s.enzymeCz}).`;
+  } else if (fbShow) {
+    fbColor = "var(--rose)";
+    fbHtml = `<strong>✗ Některé pole nesedí.</strong> Oprav červeně označená místa (kliknutím je vrátíš zpět) a zkus to znovu.`;
+  }
+
+  card.innerHTML = `
+    <div class="fill-stage-wrap">
+      <div class="stage-header">
+        <div class="stage-title">
+          <span class="step-badge ${badgeClass}">Krok ${s.n} / 11</span>
+          ${multBadge}
+          <h2>${s.typeCz}</h2>
+        </div>
+        <button class="btn-shuffle-toggle ${fillRandom ? "active" : ""}" id="btnToggleFillRandom" title="Přepnout náhodné pořadí kroků">🔀 Na přeskáčku</button>
+        <span class="form-badge">${s.catLabel}</span>
+      </div>
+
+      <div class="reaction-stage">
+        ${renderMolList(s.reactants)}
+        <div class="arrow-col">
+          ${renderEnzSlot()}
+          ${renderArrowSvg(s, "q")}
+        </div>
+        <div class="mol-box ${s.products.length > 1 ? "dual" : ""}">${productSlotsHtml}</div>
+      </div>
+    </div>
+
+    <div class="bank-block">
+      <h3 class="bank-title">Produkty (přetáhni nebo klikni na molekulu a pak na políčko)</h3>
+      <div class="bank-mols">${molBankHtml}</div>
+    </div>
+
+    <div class="bank-block">
+      <h3 class="bank-title">Enzymy</h3>
+      <div class="bank-enzs">${enzBankHtml}</div>
+    </div>
+
+    <div class="quiz-feedback ${fbShow ? "show" : ""}" id="qFeedback" style="border-left-color:${fbColor}">${fbHtml}</div>
+
+    <div class="fill-actions">
+      <button class="btn" id="btnClearFill" ${item.solved ? "disabled" : ""}>Vymazat výběr</button>
+      <div class="btn-group">
+        ${item.solved
+          ? `<button class="btn primary" id="btnNextFill">${quizState.idx === total - 1 ? "Zobrazit výsledek →" : "Další krok →"}</button>`
+          : `<button class="btn primary" id="btnCheckFill" ${allFilled ? "" : "disabled"}>Zkontrolovat krok</button>`}
+      </div>
+    </div>`;
+
+  let dragData = null;
+
+  function placeCard(slotId, kind, cardId, fromSlot = null) {
+    if (item.solved) return;
+    const prevInTarget = item.slots[slotId];
+    if (fromSlot) {
+      item.slots[fromSlot] = prevInTarget || null;
+      delete item.status[fromSlot];
+    }
+    item.slots[slotId] = cardId;
+    delete item.status[slotId];
+    item.selected = null;
+    renderFillStep(item, total);
+  }
+
+  // Bank cards: drag + click-to-select
+  card.querySelectorAll(".drag-card:not(.used)").forEach(el => {
+    const kind = el.dataset.kind;
+    const cardId = el.dataset.card;
+
+    el.addEventListener("dragstart", e => {
+      if (item.solved) { e.preventDefault(); return; }
+      dragData = { kind, cardId, fromSlot: null };
+      el.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+    });
+    el.addEventListener("dragend", () => {
+      el.classList.remove("dragging");
+      dragData = null;
+    });
+    el.addEventListener("click", () => {
+      if (item.solved) return;
+      if (item.selected && item.selected.cardId === cardId) {
+        item.selected = null;
+      } else {
+        item.selected = { kind, cardId };
+      }
+      renderFillStep(item, total);
+    });
+  });
+
+  // Drop slots: accept drops, drag between slots, click to place/remove
+  card.querySelectorAll(".drop-slot").forEach(slotEl => {
+    const slotId = slotEl.dataset.slot;
+    const accept = slotEl.dataset.accept;
+
+    slotEl.addEventListener("dragstart", e => {
+      const cid = item.slots[slotId];
+      if (item.solved || !cid) { e.preventDefault(); return; }
+      dragData = { kind: accept, cardId: cid, fromSlot: slotId };
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+    });
+
+    slotEl.addEventListener("dragover", e => {
+      if (item.solved || !dragData || dragData.kind !== accept) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      slotEl.classList.add("drag-over");
+    });
+
+    slotEl.addEventListener("dragleave", () => {
+      slotEl.classList.remove("drag-over");
+    });
+
+    slotEl.addEventListener("drop", e => {
+      e.preventDefault();
+      slotEl.classList.remove("drag-over");
+      if (item.solved) return;
+      let payload = dragData;
+      if (!payload) {
+        try { payload = JSON.parse(e.dataTransfer.getData("text/plain")); } catch (_) { return; }
+      }
+      if (!payload || payload.kind !== accept) return;
+      if (payload.fromSlot === slotId) return;
+      placeCard(slotId, payload.kind, payload.cardId, payload.fromSlot);
+    });
+
+    slotEl.addEventListener("click", () => {
+      if (item.solved) return;
+      if (item.selected && item.selected.kind === accept) {
+        placeCard(slotId, item.selected.kind, item.selected.cardId);
+      } else if (item.slots[slotId]) {
+        item.slots[slotId] = null;
+        delete item.status[slotId];
+        renderFillStep(item, total);
+      }
+    });
+  });
+
+  const btnToggleRandom = document.getElementById("btnToggleFillRandom");
+  if (btnToggleRandom) {
+    btnToggleRandom.addEventListener("click", () => {
+      fillRandom = !fillRandom;
+      startQuiz("fill");
+    });
+  }
+
+  const btnClear = document.getElementById("btnClearFill");
+  if (btnClear) {
+    btnClear.addEventListener("click", () => {
+      Object.keys(item.slots).forEach(k => { item.slots[k] = null; });
+      item.status = {};
+      item.selected = null;
+      renderFillStep(item, total);
+    });
+  }
+
+  const btnCheck = document.getElementById("btnCheckFill");
+  if (btnCheck) {
+    btnCheck.addEventListener("click", () => {
+      let allRight = true;
+
+      // Check enzyme
+      const eCard = item.enzCards.find(c => c.id === item.slots.enz);
+      const enzOk = Boolean(eCard && eCard.name === s.enzymeCz);
+      item.status.enz = enzOk ? "correct" : "wrong";
+      if (!enzOk) allRight = false;
+
+      // Check products (order-independent)
+      const remainingProdKeys = s.products.map(p => p.key);
+      s.products.forEach((_, i) => {
+        const sid = "p-" + i;
+        const mCard = item.molCards.find(c => c.id === item.slots[sid]);
+        const matchIdx = mCard ? remainingProdKeys.indexOf(mCard.key) : -1;
+        if (matchIdx !== -1) {
+          remainingProdKeys.splice(matchIdx, 1);
+          item.status[sid] = "correct";
+        } else {
+          item.status[sid] = "wrong";
+          allRight = false;
+        }
+      });
+
+      if (allRight) {
+        item.solved = true;
+        if (!item.hadMistake) quizState.score++;
+      } else {
+        item.hadMistake = true;
+      }
+      renderFillStep(item, total);
+    });
+  }
+
+  const btnNext = document.getElementById("btnNextFill");
+  if (btnNext) {
+    btnNext.addEventListener("click", () => {
+      quizState.idx++;
+      renderQuiz();
+    });
+  }
 }
 
 function renderQuiz() {
@@ -1347,8 +1849,13 @@ function renderQuiz() {
     return;
   }
 
-  document.getElementById("qProgress").textContent = `Otázka ${quizState.idx + 1} / ${total}`;
   const item = quizState.questions[quizState.idx];
+  if (item.type === "fill") {
+    renderFillStep(item, total);
+    return;
+  }
+
+  document.getElementById("qProgress").textContent = `Otázka ${quizState.idx + 1} / ${total}`;
   const visualHtml = item.visual ? `<div class="quiz-visual">${item.visual}</div>` : "";
   const optionsHtml = item.options
     .map((opt, i) => `<button class="opt-btn" data-i="${i}">${String.fromCharCode(65 + i)}) ${opt}</button>`)
