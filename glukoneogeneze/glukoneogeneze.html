@@ -577,8 +577,7 @@
   <section id="view-quiz" class="view">
     <div class="quiz-header">
       <div class="btn-group">
-        <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
-        <button class="btn quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
+        <button class="btn primary quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
         <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
         <button class="btn quiz-mode-btn" data-mode="fill">Doplň krok</button>
       </div>
@@ -930,10 +929,11 @@ const STEPS = [
       { text: "ATP → ADP + Pᵢ", cls: "" },
       { text: "+ CO₂ (HCO₃⁻)", cls: "hi" }
     ],
-    mechanism: "Glukoneogeneze začíná karboxylací pyruvátu na oxalacetát za katalýzy pyruvátkarboxylázy. Reakce vyžaduje ATP, CO₂ v podobě hydrogenuhličitanového iontu (HCO₃⁻) a koenzym biotin, který slouží jako přenašeč CO₂ (HCO₃⁻) do aktivního místa enzymu.",
+    mechanism: "Protože přímá přeměna pyruvátu na fosfoenolpyruvát (PEP) je energeticky nevýhodná, obchází ji glukoneogeneze dvoukrokovým obchvatem přes meziprodukt oxalacetát. Glukoneogeneze začíná karboxylací pyruvátu na oxalacetát za katalýzy pyruvátkarboxylázy. Reakce vyžaduje ATP, CO₂ v podobě hydrogenuhličitanového iontu (HCO₃⁻) a koenzym biotin, který slouží jako přenašeč CO₂ (HCO₃⁻) do aktivního místa enzymu.",
     notes: [
       noteWithDetail("Nevratný krok.", "Přímý zvrat pyruvátkinázy z glykolýzy je energeticky nevýhodný, proto se pyruvát nejprve aktivuje karboxylací za spotřeby ATP."),
-      "Koenzym biotin přenáší HCO₃⁻ (CO₂) do aktivního místa enzymu."
+      "Koenzym biotin přenáší HCO₃⁻ (CO₂) do aktivního místa enzymu.",
+      noteWithDetail("Pyruvátkarboxylázu aktivuje acetyl-CoA.", "Když má buňka hodně acetyl-CoA (z β-oxidace mastných kyselin), je to signál: „Energie z tuků máme dost, pyruvát už nepálíme v citrátovém cyklu, jdeme z něj vyrábět glukózu!“")
     ]
   },
   {
@@ -1018,7 +1018,7 @@ const STEPS = [
     ],
     mechanism: "3-Fosfoglycerát přijme fosfátovou skupinu z ATP za katalýzy fosfoglycerátkinázy a vzniká 1,3-bisfosfoglycerát a ADP. Jde o přesný opak kroku 7 glykolýzy.",
     notes: [
-      noteWithDetail("Vratný krok.", "Rovnovážná konstanta je blízko 1 — přímý opak kroku 7 glykolýzy."),
+      noteWithDetail("Vratný krok.", "Navázat fosfát na karboxylátový kyslík je mnohem energeticky náročnější než na běžnou hydroxylovou skupinu. Energie ze štěpení ATP se tak téměř beze zbytku spotřebuje na vznik této vazby. Čistá uvolněná energie je proto téměř nulová (ΔG ≈ 0), a díky tomu je tento krok vratný."),
       "Spotřebuje se 1 ATP na každý 3C meziprodukt (celkem 2 ATP na glukózu)."
     ]
   },
@@ -1039,9 +1039,10 @@ const STEPS = [
       { text: "NADH + H⁺ → NAD⁺", cls: "" },
       { text: "− Pᵢ", cls: "out" }
     ],
-    mechanism: "1,3-Bisfosfoglycerát se redukuje pomocí NADH + H⁺ a uvolní se anorganický fosfát (Pᵢ), čímž vzniká glyceraldehyd-3-fosfát (GAP) a NAD⁺. Jde o přesný opak kroku 6 glykolýzy.",
+    mechanism: "Hydridový ion (H⁻) z NADH napadne karbonylový uhlík C1 v 1,3-bisfosfoglycerátu a vytlačí z něj fosfátovou skupinu, která odejde jako volný anorganický fosfát (Pᵢ) — volný proton (H⁺) přitom odstupující fosfátovou skupinu naprotonuje a stabilizuje. Smíšený anhydrid na C1 se tak zredukuje na aldehyd a vzniká glyceraldehyd-3-fosfát (GAP) a NAD⁺. Jde o přesný opak kroku 6 glykolýzy.",
     notes: [
-      noteWithDetail("Vratný krok.", "Rovnovážná konstanta je blízko 1 — přímý opak kroku 6 glykolýzy.")
+      noteWithDetail("Vratný krok.", "Energie uvolněná rozštěpením vysokoenergetického 1,3-bisfosfoglycerátu (smíšeného anhydridu) vyrovnává energii potřebnou k redukci na aldehyd — v buňce je ΔG ≈ 0, přímý opak kroku 6 glykolýzy."),
+      "Spotřebuje se 1 NADH + H⁺ a uvolní se 1 Pᵢ na každý 3C meziprodukt (celkem 2 NADH na glukózu)."
     ]
   },
   {
@@ -1104,9 +1105,9 @@ const STEPS = [
       { text: "+ H₂O", cls: "hi" },
       { text: "− Pᵢ", cls: "out" }
     ],
-    mechanism: "Z uhlíku C1 fruktóza-1,6-bisfosfátu se pomocí vody (H₂O) odštěpí fosfátová skupina (Pᵢ) za katalýzy fruktóza-1,6-bisfosfatázy a vzniká fruktóza-6-fosfát.",
+    mechanism: "Fosfátovou skupinu odštěpíme hydrolýzou pomocí molekuly vody. Hydroxyskupina (konkrétně kyslík) z vody napadne přímo atom fosforu ve fosfátové skupině (rozštěpí se původní vazba O–P), naváže se na něj a odchází s ním v podobě volného anorganického fosfátu (Pᵢ). Zbylý vodík (proton) z vody se připojí na volný kyslík, čímž vznikne hydroxylová skupina (–OH).",
     notes: [
-      noteWithDetail("Nevratný krok.", "Přímý zvrat kroku 3 glykolýzy (s tvorbou ATP) je energeticky nevýhodný, protože ATP má příliš vysokou energii — proto se fosfát z C1 odštěpí přímo hydrolýzou."),
+      noteWithDetail("Nevratný krok.", "Hydrolytická defosforylace (rozštěpení fosfoesterové vazby pomocí vody) uvolní 16,3 kJ/mol, tudíž rovnováha je posunutá směrem k produktu – krok je nevratný."),
       "Nukleofilem je přímo voda (H₂O)."
     ]
   },
@@ -1147,6 +1148,7 @@ const STEPS = [
       { text: "− Pᵢ", cls: "out" }
     ],
     mechanism: "V závěrečném kroku se pomocí vody (H₂O) odštěpí poslední fosfátová skupina z uhlíku C6 glukóza-6-fosfátu (přes fosforylovaný histidin enzymu) a uvolní se volná glukóza a Pᵢ.",
+    mechanism: "Tento krok je přesnou analogií devátého kroku. V závěrečném kroku se pomocí vody (H₂O) odštěpí poslední fosfátová skupina z uhlíku C6 glukóza-6-fosfátu (přes fosforylovaný histidin enzymu) a uvolní se volná glukóza a Pᵢ.",
     notes: [
       noteWithDetail("Nevratný krok.", "Stejně jako v kroku 9 je přímý zvrat glykolýzy (tvorba ATP) energeticky nevýhodný, proto se fosfát odštěpí hydrolýzou."),
       "Mechanismus se liší od kroku 9: probíhá přes fosforylovaný histidin enzymu."
@@ -1173,7 +1175,7 @@ const UNIQUE_MOLS = [
 // === Stav aplikace ===
 let currentStep = 0;
 let fillRandom = false;
-let quizState = { mode: "mixed", questions: [], idx: 0, score: 0, answered: false };
+let quizState = { mode: "enzyme", questions: [], idx: 0, score: 0, answered: false };
 
 // === Přepínání motivu a záložek ===
 document.getElementById("themeToggle").addEventListener("click", () => {

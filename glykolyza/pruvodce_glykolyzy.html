@@ -577,8 +577,7 @@
   <section id="view-quiz" class="view">
     <div class="quiz-header">
       <div class="btn-group">
-        <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
-        <button class="btn quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
+        <button class="btn primary quiz-mode-btn" data-mode="enzyme">Poznej enzym</button>
         <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
         <button class="btn quiz-mode-btn" data-mode="fill">Doplň krok</button>
       </div>
@@ -1051,8 +1050,7 @@ const STEPS = [
     mechanism: "Přeměna probíhá postupně přes meziprodukty navázané přímo na enzym (přes –SH skupinu cysteinu): GAP se naváže na enzym (hemithioacetal), pomocí NAD⁺ se zoxiduje (thioester) a nakonec fosfátový ion (Pᵢ) enzym uvolní za vzniku 1,3-bisfosfoglycerátu.",
     notes: [
       noteWithDetail("Vratný krok.", "Energie uvolněná oxidací aldehydu vyrovnává energii potřebnou pro navázání fosfátu, takže v buňce probíhá reakce blízko rovnováhy (ΔG ≈ 0)."),
-      "Meziprodukty na enzymu: hemithioacetal → thioester.",
-      noteWithDetail("Produkt 1,3-bisfosfoglycerát je reaktivní smíšený anhydrid (acylfosfát).", "Smíšený anhydrid vzniká spojením dvou různých kyselin — zde karboxylové a fosforečné (vazba C(=O)–O–PO₃²⁻). Je velmi reaktivní, takže v dalším kroku snadno předá fosfát na ADP.")
+      "Meziprodukty na enzymu: hemithioacetal → thioester."
     ]
   },
   {
@@ -1073,7 +1071,7 @@ const STEPS = [
     ],
     mechanism: "Smíšený karboxylovo-fosforečný anhydrid reaguje s ADP nukleofilní substitucí na fosforu. Dochází k přenosu fosfátové skupiny na ADP za vzniku ATP a 3-fosfoglycerátu. Reakci katalyzuje fosfoglycerátkináza s kofaktorem Mg²⁺. Kroky 6 a 7 dohromady uskutečňují oxidaci aldehydu na karboxylovou kyselinu.",
     notes: [
-      noteWithDetail("Vratný krok.", "Část energie uvolněné rozštěpením 1,3-bisfosfoglycerátu se uloží do ATP a v buněčných podmínkách probíhá reakce blízko rovnováhy (ΔG ≈ 0), takže může běžet oběma směry."),
+      noteWithDetail("Vratný krok.", "Po odštěpení fosfátu ze smíšeného anhydridu vzniká karboxylátový anion (–COO⁻), kde je záporný náboj rovnoměrně rozprostřený a rezonančně stabilizovaný mezi oběma kyslíky. Proto se uvolní velké množství energie, které vystačí (zaplatí) na výrobu ATP. Celková energetická bilance se v buňce blíží nule (ΔG ≈ 0), takže tento krok zůstává vratný."),
       "První ze dvou kroků glykolýzy, ve kterých vzniká ATP (×2)."
     ]
   },
@@ -1139,9 +1137,8 @@ const STEPS = [
     ],
     mechanism: "Ve fosfoenolpyruvátu (PEP) je fosfátová skupina uvězněná v nestabilní enolové formě (dvojná vazba C=C hned vedle kyslíku s fosfátem). Jakmile enzym kináza tento fosfát odtrhne, volný enolpyruvát se okamžitě spontánně překlopí (tautomerizuje) na mnohem stabilnější keto-formu (pyruvát s C=O).",
     notes: [
-      noteWithDetail("Nevratný krok.", "Překlopení (tautomerizace) z nestabilní enol-formy do stabilní keto-formy uvolní velké množství energie (−61,9 kJ/mol). Výroba ATP (≈ +30,5 kJ/mol) z této uvolněné energie „spolkne“ zhruba polovinu. Celková energetická změna je tedy ΔG°' ≈ −31,4 kJ/mol, tudíž reakce je výrazně posunutá směrem k produktu."),
-      "Druhý ze dvou kroků glykolýzy, ve kterých vzniká ATP (×2).",
-      "Meziprodukt enolpyruvát tautomerizuje na konečný pyruvát."
+      noteWithDetail("Nevratný krok.", "Odštěpení fosfátové skupiny z fosfoenolpyruvátu a následné samovolné překlopení nestabilní enolové formy na stabilní keton (přesun elektronu z vazby C=C na C=O) uvolní dohromady zhruba −61,9 kJ/mol. Část této energie (+30,5 kJ/mol) se spotřebuje na syntézu ATP a zbývající značné množství energie (≈ −31,4 kJ/mol) se uvolní do okolí, což výrazně posouvá rovnováhu směrem k produktu.<ul class=\"sub-note\"><li>Syntéza ATP je umožněna, protože uvolněná (volná) energie je větší než energie potřebná na připojení fosfátu na ADP.</li></ul>"),
+      "Druhý ze dvou kroků glykolýzy, ve kterých vzniká ATP (×2)."
     ]
   }
 ];
@@ -1164,7 +1161,7 @@ const UNIQUE_MOLS = [
 // === Stav aplikace ===
 let currentStep = 0;
 let fillRandom = false;
-let quizState = { mode: "mixed", questions: [], idx: 0, score: 0, answered: false };
+let quizState = { mode: "enzyme", questions: [], idx: 0, score: 0, answered: false };
 
 // === Přepínání motivu a záložek ===
 document.getElementById("themeToggle").addEventListener("click", () => {
