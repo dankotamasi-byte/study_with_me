@@ -545,7 +545,7 @@
 <main>
   <section id="view-guide" class="view active">
     <div class="intro-box">
-      <strong>Co je glykolýza?</strong> 10kroková metabolická dráha (Embden–Meyerhoffova dráha), která štěpí jednu 6uhlíkatou molekulu <strong>glukózy</strong> na dvě 3uhlíkaté molekuly <strong>pyruvátu</strong> (CH₃COCO₂⁻) za čistého zisku <strong>2 ATP</strong> a <strong>2 NADH</strong>. Obsahuje <strong>3 nevratné kroky</strong> <em>(kroky 1, 3 a 10 — uvolní se při nich velké množství energie a rovnováha je výrazně posunutá doprava)</em>, zatímco zbylé kroky jsou vratné.
+      <strong>Co je glykolýza?</strong> 10kroková metabolická dráha, která štěpí jednu 6uhlíkatou molekulu <strong>glukózy</strong> na dvě 3uhlíkaté molekuly <strong>pyruvátu</strong> (CH₃COCO₂⁻) za čistého zisku <strong>2 ATP</strong> a <strong>2 NADH</strong>. Obsahuje <strong>3 nevratné kroky</strong> <em>(kroky 1, 3 a 10 — uvolní se při nich velké množství energie a rovnováha je výrazně posunutá doprava)</em>, zatímco zbylé kroky jsou vratné.
     </div>
 
     <div class="nav-panel">
@@ -569,8 +569,8 @@
     <div class="stage-card" id="stageCard"></div>
 
     <div class="summary-bar">
-      <div><strong>Celková rovnice glykolýzy (Embden–Meyerhoffova dráha):</strong></div>
-      <div class="eq-code">Glukóza + 2 NAD⁺ + 2 Pᵢ + 2 ADP → 2 Pyruvát (CH₃COCO₂⁻) + 2 NADH + 2 ATP + 2 H₂O</div>
+      <div><strong>Celková rovnice glykolýzy:</strong></div>
+      <div class="eq-code">Glukóza + 2 NAD⁺ + 2 Pᵢ + 2 ADP → 2 Pyruvát (CH₃COCO₂⁻) + 2 NADH + 2 H⁺ + 2 ATP + 2 H₂O</div>
     </div>
   </section>
 
@@ -1297,7 +1297,7 @@ function renderArrowSvg(s, prefix = "g") {
 const ENZYME_TYPES = {
   "kináza": {
     name: "Kináza",
-    desc: "Enzym, který připojuje na cílovou molekulu (substrát) výhradně fosfátovou skupinu (PO₄³⁻) – reakci však umí katalyzovat i opačně, takže fosfátovou skupinu dokáže ze substrátu i odebírat."
+    desc: "Enzym ze třídy transferáz, který přenáší fosfátovou skupinu (PO₄³⁻) mezi vysokoenergetickým donorem (typicky ATP) a substrátem."
   },
   "izomeráza": {
     name: "Izomeráza",
@@ -1330,20 +1330,29 @@ function highlightEnzyme(name) {
   return name.replace(/(kináza|izomeráza|dehydrogenáza|mutáza|aldoláza|enoláza|kinase|isomerase|dehydrogenase|mutase|aldolase|enolase)$/i, '<span class="enz-type">$1</span>');
 }
 
+function getBadgeClass(cat) {
+  if (cat === "split") return "split";
+  if (cat === "open") return "open";
+  return "";
+}
+
+function getMultBadge(mult) {
+  return mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+}
+
 function renderGuide() {
   renderStepper();
   const s = STEPS[currentStep];
   const enzInfo = getEnzymeTypeInfo(s.enzymeCz);
-
-  let badgeClass = "";
-  if (s.cat === "split") badgeClass = "split";
-  else if (s.cat === "open") badgeClass = "open";
-
-  const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+  const badgeClass = getBadgeClass(s.cat);
+  const multBadge = getMultBadge(s.mult);
+  const enzDesc = enzInfo
+    ? enzInfo.desc + (enzInfo.name === "Kináza" && s.reversible ? " Tento enzym katalyzuje i zpětnou reakci." : "")
+    : "";
   const enzPanelHtml = enzInfo ? `
         <div class="info-panel">
           <h3>Enzym · <span class="enz-type">${enzInfo.name}</span></h3>
-          <p>${enzInfo.desc}</p>
+          <p>${enzDesc}</p>
         </div>` : "";
 
   document.getElementById("stageCard").innerHTML = `
@@ -1438,7 +1447,7 @@ function buildEnzymeQuestions() {
       visual: `
         ${SVG_MOLS[s.reactants[0].key](s.reactants[0].hi || "")}
         <div style="font-size:1.7rem;font-weight:800;color:var(--accent)">→</div>
-        ${SVG_MOLS[s.products[0].key]()}`,
+        ${s.products.map(p => SVG_MOLS[p.key]()).join('<div style="font-size:1.4rem;font-weight:800;color:var(--accent)">+</div>')}`,
       options: opts.map(o => o.enzymeCz),
       correct: opts.findIndex(o => o.n === s.n),
       explain: `Krok ${s.n} katalyzuje ${s.enzymeCz}: ${s.reactants[0].cz} → ${s.products.map(p => p.cz).join(" + ")}.`
@@ -1533,10 +1542,8 @@ function renderFillStep(item, total) {
     : `Krok ${s.n} / ${total}`;
   document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
 
-  let badgeClass = "";
-  if (s.cat === "split") badgeClass = "split";
-  else if (s.cat === "open") badgeClass = "open";
-  const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+  const badgeClass = getBadgeClass(s.cat);
+  const multBadge = getMultBadge(s.mult);
 
   const usedIds = new Set(Object.values(item.slots).filter(Boolean));
   const allFilled = Object.values(item.slots).every(Boolean);
@@ -1576,25 +1583,20 @@ function renderFillStep(item, total) {
     .map((_, i) => renderMolSlot("p-" + i, s.products.length > 1 ? `Přetáhni produkt ${i + 1}` : "Přetáhni produkt"))
     .join('<div style="font-weight:800;font-size:1.2rem;color:var(--accent)">+</div>');
 
-  const molBankHtml = item.molCards.map(c => {
-    const isUsed = usedIds.has(c.id);
-    const isSel = item.selected && item.selected.kind === "mol" && item.selected.cardId === c.id;
-    const cls = ["drag-card", "mol-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
-    return `
-      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="mol" data-card="${c.id}">
-        ${SVG_MOLS[c.key](c.hi)}
+  function renderBankCards(cards, kind, renderContent) {
+    return cards.map(c => {
+      const isUsed = usedIds.has(c.id);
+      const isSel = item.selected && item.selected.kind === kind && item.selected.cardId === c.id;
+      const cls = ["drag-card", kind + "-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
+      return `
+      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="${kind}" data-card="${c.id}">
+        ${renderContent(c)}
       </div>`;
-  }).join("");
+    }).join("");
+  }
 
-  const enzBankHtml = item.enzCards.map(c => {
-    const isUsed = usedIds.has(c.id);
-    const isSel = item.selected && item.selected.kind === "enz" && item.selected.cardId === c.id;
-    const cls = ["drag-card", "enz-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
-    return `
-      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="enz" data-card="${c.id}">
-        ${c.name}
-      </div>`;
-  }).join("");
+  const molBankHtml = renderBankCards(item.molCards, "mol", c => SVG_MOLS[c.key](c.hi));
+  const enzBankHtml = renderBankCards(item.enzCards, "enz", c => c.name);
 
   const fbShow = item.solved || Object.values(item.status).includes("wrong");
   let fbHtml = "";
