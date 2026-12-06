@@ -205,38 +205,6 @@
   }
   .cycle-node:hover { opacity: 0.9; }
 
-  /* Stepper Bar */
-  .stepper {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 8px;
-    margin-bottom: 18px;
-  }
-  .step-chip {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 6px;
-    text-align: center;
-    cursor: pointer;
-    color: var(--muted);
-    transition: all 0.18s ease;
-  }
-  .step-chip:hover { border-color: var(--accent); color: var(--text); }
-  .step-chip .num { display: block; font-weight: 700; font-size: 0.95rem; }
-  .step-chip .tag { display: block; font-size: 0.7rem; margin-top: 2px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .step-chip.cat-muscle { border-top: 3px solid var(--accent); }
-  .step-chip.cat-blood { border-top: 3px solid var(--rose); }
-  .step-chip.cat-liver { border-top: 3px solid var(--emerald); }
-  .step-chip.active {
-    background: var(--surface-2);
-    color: var(--text);
-    box-shadow: 0 0 0 2px var(--accent);
-    transform: translateY(-2px);
-  }
-  .step-chip.active.cat-blood { box-shadow: 0 0 0 2px var(--rose); }
-  .step-chip.active.cat-liver { box-shadow: 0 0 0 2px var(--emerald); }
-
   /* Stage Card */
   .stage-card {
     background: var(--surface);
@@ -375,33 +343,15 @@
     color: var(--muted);
     margin-top: 2px;
   }
+  .enz-type {
+    color: var(--rose);
+    font-weight: 800;
+  }
   .arrow-svg {
     width: 100%;
     max-width: 260px;
     height: auto;
     display: block;
-  }
-  .rev-badge {
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 4px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-  }
-  .rev-badge.rev {
-    background: var(--emerald-soft);
-    color: var(--emerald);
-    border-color: rgba(52, 211, 153, 0.4);
-  }
-  .rev-badge.irrev {
-    background: var(--rose-soft);
-    color: var(--rose);
-    border-color: rgba(251, 113, 133, 0.4);
-  }
-  .rev-badge.trans {
-    background: var(--surface-2);
-    color: var(--muted);
-    border-color: var(--border);
   }
 
   /* Controls */
@@ -440,6 +390,11 @@
     gap: 14px;
     margin-top: 16px;
   }
+  .mech-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
   .info-panel {
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -452,6 +407,13 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--accent);
+  }
+  .info-panel.enz-panel h3 {
+    color: var(--muted);
+  }
+  .info-panel.enz-panel h3 .enz-type {
+    text-transform: none;
+    letter-spacing: 0;
   }
   .info-panel p { margin: 0; font-size: 0.91rem; }
   .info-panel ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
@@ -559,11 +521,162 @@
   }
   .quiz-feedback.show { display: block; animation: fadeIn 0.2s ease; }
 
+  /* Fill-in-the-step mode */
+  .shuffle-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .shuffle-btn.active {
+    background: var(--violet-soft);
+    border-color: var(--violet);
+    color: var(--violet);
+  }
+  .drop-slot {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .drop-slot.enz-slot {
+    width: 100%;
+    min-height: 58px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .drop-slot.prod-slot {
+    width: 100%;
+    min-height: 270px;
+    padding: 14px 12px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .drop-slot.over {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .drop-slot.filled {
+    border-style: solid;
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .drop-slot.correct {
+    border-style: solid;
+    border-color: var(--emerald);
+    background: var(--emerald-soft);
+  }
+  .drop-slot.wrong {
+    border-style: solid;
+    border-color: var(--rose);
+    background: var(--rose-soft);
+  }
+  .fill-banks {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .bank-section h3 {
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .bank-grid-prod {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .bank-grid-enz {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bank-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    cursor: grab;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    user-select: none;
+  }
+  .bank-card:hover:not(.used) {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .bank-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+    background: var(--accent-soft);
+  }
+  .bank-card.used {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .bank-card svg {
+    max-width: 100%;
+    max-height: 115px;
+    height: auto;
+    pointer-events: none;
+  }
+  .bank-card.enz-card {
+    padding: 11px 12px;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .bank-card.enz-card .en {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .fill-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .fill-msg {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
   @media (max-width: 900px) {
-    .stepper { grid-template-columns: repeat(3, 1fr); }
     .reaction-stage { grid-template-columns: 1fr; }
     .mech-grid { grid-template-columns: 1fr; }
     .quiz-options { grid-template-columns: 1fr; }
+    .fill-banks { grid-template-columns: 1fr; }
+    .bank-grid-prod { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -580,7 +693,7 @@
 
   <div class="nav-tabs" role="tablist">
     <button class="tab-btn active" data-tab="guide">1. Průvodce (1–6)</button>
-    <button class="tab-btn" data-tab="quiz">2. Kvíz ABCD</button>
+    <button class="tab-btn" data-tab="quiz">2. Kvíz</button>
   </div>
 
   <button class="theme-btn" id="themeToggle" title="Přepnout světlý / tmavý režim">☀️ / 🌙</button>
@@ -610,22 +723,23 @@
     </div>
   </section>
 
-  <!-- VIEW 2: QUIZ ABCD -->
+  <!-- VIEW 2: QUIZ -->
   <section id="view-quiz" class="view">
     <div class="quiz-header">
       <div class="btn-group">
-        <button class="btn primary quiz-mode-btn" data-mode="mixed">Vše smíšeně</button>
-        <button class="btn quiz-mode-btn" data-mode="organs">Orgány &amp; kroky</button>
+        <button class="btn primary quiz-mode-btn" data-mode="organs">Orgány &amp; kroky</button>
         <button class="btn quiz-mode-btn" data-mode="structure">Poznej vzorec</button>
         <button class="btn quiz-mode-btn" data-mode="energy">Energetika &amp; význam</button>
+        <button class="btn quiz-mode-btn" data-mode="fill">Doplň krok</button>
       </div>
-      <div class="quiz-stats">
-        <span id="qProgress">Otázka 1 / 10</span>
+      <div class="quiz-stats" id="quizStats">
+        <span id="qProgress">Otázka 1 / 4</span>
         <span style="color:var(--emerald)" id="qScore">Skóre: 0</span>
         <button class="btn" id="btnRestartQuiz">Nový kvíz</button>
       </div>
     </div>
     <div class="quiz-card" id="quizCard"></div>
+    <div class="stage-card" id="fillCard" style="display:none"></div>
   </section>
 </main>
 
@@ -688,9 +802,9 @@ const SVG_MOLS = {
     </svg>`,
 
   // L-Lactate (open-chain C3, CH3-CH(OH)-COO-)
-  lactate: (hi = "") => `
+  lactate: (hi = "", badge = "") => `
     <svg viewBox="0 0 245 185" xmlns="http://www.w3.org/2000/svg" aria-label="L-laktát">
-      ${hi === 'c2' ? '<rect x="48" y="79" width="142" height="32" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"/>' : ''}
+      ${hi === 'c2' ? '<rect x="36" y="79" width="148" height="32" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"/>' : ''}
       <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
         <!-- C1-C2 and C2-C3 segments (never crossing atom letters) -->
         <line x1="115" y1="59" x2="115" y2="83" />
@@ -699,7 +813,7 @@ const SVG_MOLS = {
         <line x1="107" y1="41" x2="82" y2="26" stroke="var(--svg-o)" />
         <line x1="104" y1="46" x2="79" y2="31" stroke="var(--svg-o)" />
         <line x1="123" y1="43" x2="148" y2="28" stroke="var(--svg-o)" />
-        <!-- C2: H left, OH right (split around C) -->
+        <!-- C2: HO left, H right (L-configuration in Fischer projection) -->
         <line x1="75" y1="95" x2="104" y2="95" stroke="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-bond)'}" stroke-width="${hi === 'c2' ? '2.6' : '2.2'}" />
         <line x1="126" y1="95" x2="155" y2="95" stroke="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-bond)'}" stroke-width="${hi === 'c2' ? '2.6' : '2.2'}" />
       </g>
@@ -709,10 +823,81 @@ const SVG_MOLS = {
         <text x="162" y="28" fill="var(--svg-o)">O⁻</text>
         <text x="115" y="53">C</text>
         <!-- C2 -->
-        <text x="63" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--muted)'}">H</text>
+        <text x="58" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-o)'}">HO</text>
         <text x="115" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-text)'}">C</text>
-        <text x="172" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--svg-o)'}">OH</text>
+        <text x="167" y="100" fill="${hi === 'c2' ? 'var(--emerald)' : 'var(--muted)'}">H</text>
         <!-- C3 -->
+        <text x="115" y="161">CH₃</text>
+        ${badge ? `<rect x="158" y="146" width="78" height="24" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/><text x="197" y="162" font-size="11.5" fill="var(--accent)">${badge}</text>` : ''}
+      </g>
+    </svg>`,
+
+  // Distractor 6C cyclic 1: alpha-D-Glucose 6-phosphate (Haworth pyranose)
+  g6p: () => `
+    <svg viewBox="0 0 265 205" xmlns="http://www.w3.org/2000/svg" aria-label="glukóza-6-fosfát">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="62,115 92,148 168,148 198,115 168,82 92,82" />
+        <line x1="92" y1="148" x2="168" y2="148" stroke-width="3.6" />
+        <line x1="198" y1="115" x2="198" y2="152" />
+        <line x1="168" y1="148" x2="168" y2="177" />
+        <line x1="92" y1="148" x2="92" y2="119" />
+        <line x1="62" y1="115" x2="62" y2="152" />
+        <line x1="92" y1="82" x2="92" y2="48" stroke="var(--svg-p)" stroke-width="2.6" />
+      </g>
+      <rect x="157" y="71" width="22" height="22" rx="4" fill="var(--surface-2)" />
+      <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="168" y="87" fill="var(--svg-o)">O</text>
+        <rect x="28" y="14" width="132" height="28" rx="8" fill="var(--amber-soft)" stroke="var(--svg-p)" stroke-width="1.5"/>
+        <text x="94" y="33" fill="var(--svg-p)">CH₂–O–PO₃²⁻</text>
+        <text x="200" y="168" fill="var(--svg-o)">OH</text>
+        <text x="168" y="193" fill="var(--svg-o)">OH</text>
+        <text x="92" y="113" fill="var(--svg-o)">OH</text>
+        <text x="62" y="168" fill="var(--svg-o)">OH</text>
+      </g>
+    </svg>`,
+
+  // Distractor 6C cyclic 2: alpha-D-Galactose (C4-epimer, OH on C4 UP)
+  galactose: () => `
+    <svg viewBox="0 0 260 205" xmlns="http://www.w3.org/2000/svg" aria-label="alfa-D-galaktóza">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="62,115 92,148 168,148 198,115 168,82 92,82" />
+        <line x1="92" y1="148" x2="168" y2="148" stroke-width="3.6" />
+        <line x1="198" y1="115" x2="198" y2="152" />
+        <line x1="168" y1="148" x2="168" y2="177" />
+        <line x1="92" y1="148" x2="92" y2="119" />
+        <line x1="62" y1="115" x2="62" y2="78" />
+        <line x1="92" y1="82" x2="92" y2="45" />
+      </g>
+      <rect x="157" y="71" width="22" height="22" rx="4" fill="var(--surface-2)" />
+      <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="168" y="87" fill="var(--svg-o)">O</text>
+        <text x="94" y="36">CH₂OH</text>
+        <text x="200" y="168" fill="var(--svg-o)">OH</text>
+        <text x="168" y="193" fill="var(--svg-o)">OH</text>
+        <text x="92" y="113" fill="var(--svg-o)">OH</text>
+        <text x="58" y="72" fill="var(--svg-o)">OH</text>
+      </g>
+    </svg>`,
+
+  // Distractor 3C open: L-Alanine (CH3-CH(NH3+)-COO-)
+  alanine: () => `
+    <svg viewBox="0 0 245 185" xmlns="http://www.w3.org/2000/svg" aria-label="L-alanin">
+      <g stroke="var(--svg-bond)" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <line x1="115" y1="59" x2="115" y2="83" />
+        <line x1="115" y1="106" x2="115" y2="144" />
+        <line x1="107" y1="41" x2="82" y2="26" stroke="var(--svg-o)" />
+        <line x1="104" y1="46" x2="79" y2="31" stroke="var(--svg-o)" />
+        <line x1="123" y1="43" x2="148" y2="28" stroke="var(--svg-o)" />
+        <line x1="75" y1="95" x2="104" y2="95" />
+        <line x1="126" y1="95" x2="155" y2="95" />
+      </g>
+      <g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="var(--svg-text)">
+        <text x="69" y="28" fill="var(--svg-o)">O</text>
+        <text x="162" y="28" fill="var(--svg-o)">O⁻</text>
+        <text x="115" y="53">C</text>
+        <text x="53" y="100" fill="var(--accent)">H₃N⁺</text>
+        <text x="115" y="100">C</text>
+        <text x="167" y="100" fill="var(--muted)">H</text>
         <text x="115" y="161">CH₃</text>
       </g>
     </svg>`
@@ -729,16 +914,25 @@ const STEPS = [
     cat: "muscle",
     location: "Kosterní sval (cytozol) · nedostatek O₂",
     mult: "1 Glukóza → 2 Pyruvát",
-    leftMol: () => SVG_MOLS.glucose("Sval"),
+    leftMol: () => SVG_MOLS.glucose(""),
     leftName: "α-D-glukóza",
     leftEn: "α-D-Glucose (6C)",
     rightMol: () => SVG_MOLS.pyruvate(""),
     rightName: "2× Pyruvát",
     rightEn: "Pyruvate (3C)",
     enzymeCz: "Glykolýza (10 enzymů)",
+    enzymeHtml: "Glykolýza (<span class=\"enz-type\">10 enzymů</span>)",
     enzymeEn: "Glycolysis",
+    enzymeClass: "Metabolická dráha",
+    enzymeDesc: "Série 10 enzymů (kinázy, izomerázy, aldoláza, dehydrogenáza, mutáza, enoláza), které v cytozolu štěpí glukózu na 2 pyruváty.",
+    productKey: "pyruvate",
+    productGroup: "c3",
+    enzymeDistractors: [
+      { key: "gng", html: "Glukoneogeneze", en: "Gluconeogenesis" },
+      { key: "ldh", html: "Laktát<span class=\"enz-type\">dehydrogenáza</span> (LDH)", en: "Lactate dehydrogenase" }
+    ],
     revType: "irrev",
-    cofactorArc: ["2 ADP → 2 ATP", "2 NAD⁺ → 2 NADH"],
+    cofactorArc: ["2 ADP → 2 ATP", "2 NAD⁺ → 2 NADH + 2 H⁺"],
     inMol: "2 Pᵢ",
     outMol: "2 H₂O",
     mechanism: "Glukóza (6C) se v 10 krocích štěpí a oxiduje na 2 pyruváty (3C) za čistého zisku 2 ATP a 2 NADH.",
@@ -762,10 +956,19 @@ const STEPS = [
     rightName: "L-Laktát",
     rightEn: "L-Lactate (hydroxyl –OH)",
     enzymeCz: "Laktátdehydrogenáza (LDH)",
+    enzymeHtml: "Laktát<span class=\"enz-type\">dehydrogenáza</span> (LDH)",
     enzymeEn: "Lactate dehydrogenase",
+    enzymeClass: "Dehydrogenáza",
+    enzymeDesc: "Patří do rodiny oxidoreduktáz. Dehydrogenáza odebírá ze substrátu nebo na něj přenáší vodíky (hydrid H⁻ a proton H⁺) pomocí kofaktorů NAD⁺/NADH — katalyzuje tak oxidaci i redukci.",
+    productKey: "lactate",
+    productGroup: "c3",
+    enzymeDistractors: [
+      { key: "pk", html: "Pyruvát<span class=\"enz-type\">kináza</span>", en: "Pyruvate kinase" },
+      { key: "pc", html: "Pyruvát<span class=\"enz-type\">karboxyláza</span>", en: "Pyruvate carboxylase" }
+    ],
     revType: "rev",
     cofactorArc: ["NADH + H⁺ → NAD⁺"],
-    mechanism: "LDH redukuje ketoskupinu (C=O) pyruvátu na hydroxyl (–OH) L-laktátu; NADH se přitom oxiduje zpět na NAD⁺.",
+    mechanism: "Redukci pyruvátu na laktát katalyzuje v cytoplazmě enzym laktátdehydrogenáza (LDH) za účasti kofaktoru NADH + H⁺. Z nikotinamidového kruhu NADH se odštěpí hydridový ion (H⁻) a napadne částečně kladný karbonylový uhlík (C2) pyruvátu, čímž se uvolní oxidované NAD⁺. Elektrony z dvojné vazby C=O se přesunou na kyslík, který následně naváže proton (H⁺).",
     bullets: [
       "<strong>Hlavní smysl kroku:</strong> Regenerace <strong>NAD⁺</strong>, aby mohla anaerobní glykolýza ve svalu dál běžet a vyrábět ATP.",
       "<strong>Vratný krok:</strong><ul><li>Reakce je plně vratná; směr určuje lokální poměr NADH/NAD⁺ a koncentrace substrátů (ve svalu vysoké NADH tlačí reakci k laktátu).</li></ul>",
@@ -779,14 +982,23 @@ const STEPS = [
     cat: "blood",
     location: "Kosterní sval → Krev → Játra",
     mult: "2× L-Laktát",
-    leftMol: () => SVG_MOLS.lactate(""),
+    leftMol: () => SVG_MOLS.lactate("", "Sval"),
     leftName: "L-Laktát (ve svalu)",
     leftEn: "Export ze svalové buňky",
-    rightMol: () => SVG_MOLS.lactate(""),
+    rightMol: () => SVG_MOLS.lactate("", "Játra"),
     rightName: "L-Laktát (v játrech)",
     rightEn: "Příjem hepatocyty",
     enzymeCz: "Krevní oběh (transport)",
+    enzymeHtml: "Krevní oběh (<span class=\"enz-type\">transport</span>)",
     enzymeEn: "Bloodstream transport",
+    enzymeClass: "Transport",
+    enzymeDesc: "Mezi-orgánový přenos molekuly krevním oběhem a přes buněčné membrány (přenašeči MCT pro laktát, GLUT pro glukózu) bez chemické změny molekuly.",
+    productKey: "lactate",
+    productGroup: "c3",
+    enzymeDistractors: [
+      { key: "ldh", html: "Laktát<span class=\"enz-type\">dehydrogenáza</span> (LDH)", en: "Lactate dehydrogenase" },
+      { key: "gng", html: "Glukoneogeneze", en: "Gluconeogenesis" }
+    ],
     revType: "trans",
     mechanism: "L-laktát bez chemické změny přestupuje ze svalové buňky do krve a putuje do jater.",
     bullets: [
@@ -809,7 +1021,16 @@ const STEPS = [
     rightName: "Pyruvát",
     rightEn: "Pyruvate (keto skupina C=O)",
     enzymeCz: "Laktátdehydrogenáza (LDH)",
+    enzymeHtml: "Laktát<span class=\"enz-type\">dehydrogenáza</span> (LDH)",
     enzymeEn: "Lactate dehydrogenase",
+    enzymeClass: "Dehydrogenáza",
+    enzymeDesc: "Patří do rodiny oxidoreduktáz. Dehydrogenáza odebírá ze substrátu nebo na něj přenáší vodíky (hydrid H⁻ a proton H⁺) pomocí kofaktorů NAD⁺/NADH — katalyzuje tak oxidaci i redukci.",
+    productKey: "pyruvate",
+    productGroup: "c3",
+    enzymeDistractors: [
+      { key: "pk", html: "Pyruvát<span class=\"enz-type\">kináza</span>", en: "Pyruvate kinase" },
+      { key: "eno", html: "<span class=\"enz-type\">Enoláza</span>", en: "Enolase" }
+    ],
     revType: "rev",
     cofactorArc: ["NAD⁺ → NADH + H⁺"],
     mechanism: "LDH v játrech oxiduje hydroxyl (–OH) L-laktátu zpět na ketoskupinu (C=O) pyruvátu za redukce NAD⁺ na NADH.",
@@ -829,13 +1050,22 @@ const STEPS = [
     leftMol: () => SVG_MOLS.pyruvate(""),
     leftName: "2× Pyruvát",
     leftEn: "Pyruvate (3C)",
-    rightMol: () => SVG_MOLS.glucose("Játra"),
+    rightMol: () => SVG_MOLS.glucose(""),
     rightName: "α-D-glukóza",
     rightEn: "α-D-Glucose (6C)",
     enzymeCz: "Glukoneogeneze",
+    enzymeHtml: "Glukoneogeneze (<span class=\"enz-type\">dráha</span>)",
     enzymeEn: "Gluconeogenesis",
+    enzymeClass: "Metabolická dráha",
+    enzymeDesc: "Soubor enzymů (včetně 4 specifických obcházejících 3 nevratné kroky glykolýzy), které ze 2 molekul pyruvátu syntetizují zpět 1 molekulu glukózy.",
+    productKey: "glucose",
+    productGroup: "c6",
+    enzymeDistractors: [
+      { key: "gly", html: "Glykolýza (<span class=\"enz-type\">10 enzymů</span>)", en: "Glycolysis" },
+      { key: "ldh", html: "Laktát<span class=\"enz-type\">dehydrogenáza</span> (LDH)", en: "Lactate dehydrogenase" }
+    ],
     revType: "irrev",
-    cofactorArc: ["4 ATP, 2 GTP → 4 ADP, 2 GDP", "2 NADH → 2 NAD⁺"],
+    cofactorArc: ["6 ATP → 6 ADP", "2 NADH + 2 H⁺ → 2 NAD⁺"],
     inMol: "4 H₂O",
     outMol: "6 Pᵢ",
     mechanism: "Dvě molekuly pyruvátu (3C) se obcházením 3 nevratných kroků glykolýzy spojí zpět v 1 glukózu (6C) za spotřeby 4 ATP, 2 GTP a 2 NADH.",
@@ -859,7 +1089,16 @@ const STEPS = [
     rightName: "α-D-glukóza (ve svalu)",
     rightEn: "Nové palivo pro glykolýzu",
     enzymeCz: "Krevní oběh (transport)",
+    enzymeHtml: "Krevní oběh (<span class=\"enz-type\">transport</span>)",
     enzymeEn: "Bloodstream transport",
+    enzymeClass: "Transport",
+    enzymeDesc: "Mezi-orgánový přenos molekuly krevním oběhem a přes buněčné membrány (přenašeči MCT pro laktát, GLUT pro glukózu) bez chemické změny molekuly.",
+    productKey: "glucose",
+    productGroup: "c6",
+    enzymeDistractors: [
+      { key: "hk", html: "Hexo<span class=\"enz-type\">kináza</span>", en: "Hexokinase" },
+      { key: "gng", html: "Glukoneogeneze", en: "Gluconeogenesis" }
+    ],
     revType: "trans",
     mechanism: "Volná glukóza opouští játra bez chemické změny do krve a vrací se do svalu jako substrát pro glykolýzu.",
     bullets: [
@@ -937,8 +1176,8 @@ function renderCycleMap() {
       <!-- Step 5: Liver Gluconeogenesis -->
       <g class="cycle-node" onclick="goStep(4)" opacity="${op([5])}">
         <line x1="787" y1="120" x2="787" y2="86" stroke="var(--emerald)" stroke-width="2" marker-end="url(#arrGreen)" />
-        <rect x="684" y="50" width="206" height="32" rx="8" fill="var(--surface)" stroke="${hi([5], 'var(--emerald)')}" stroke-width="${sw([5])}"/>
-        <text x="787" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">5. 2 Pyruvát → Glukóza (−6 ATP)</text>
+        <rect x="676" y="50" width="218" height="32" rx="8" fill="var(--surface)" stroke="${hi([5], 'var(--emerald)')}" stroke-width="${sw([5])}"/>
+        <text x="785" y="70" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--text)">5. 2 Pyruvát → Glukóza (−6 ATP/GTP)</text>
       </g>
     </svg>
     <div class="controls" style="margin-top:12px; padding-top:12px;">
@@ -954,72 +1193,93 @@ function renderCycleMap() {
 // ============================================================
 // RENDER STAGE
 // ============================================================
-function renderReactionArrowSvg(st) {
+function makeMarker(id, colorVar) {
+  return `
+    <marker id="${id}" viewBox="0 0 12 10" refX="2.5" refY="5" markerWidth="18" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0,0.6 L 11,5 L 0,9.4 L 2.6,5 Z" fill="var(${colorVar})"/>
+    </marker>`;
+}
+
+function makePill(cx, cyText, text, colorVar, bgVar, fontSize) {
+  const w = Math.max(42, Math.round(text.length * (fontSize * 0.62) + 18));
+  return `
+    <rect x="${cx - w / 2}" y="${cyText - 15}" width="${w}" height="22" rx="11" fill="var(${bgVar})" stroke="var(${colorVar})" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="${cx}" y="${cyText}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="${fontSize}" font-weight="700" fill="var(${colorVar})">${text}</text>`;
+}
+
+function renderReactionArrowSvg(st, prefix = "g") {
   const hasTop = Array.isArray(st.cofactorArc) && st.cofactorArc.length > 0;
   const topLines = hasTop ? st.cofactorArc.length : 0;
-  const hasBottom = Boolean(st.inMol || st.outMol);
+  const inItem = st.inMol || null;
+  const outItem = st.outMol || null;
+  const isRev = st.revType === "rev";
 
-  const yMain = hasTop ? (topLines === 2 ? 78 : 62) : 22;
-  const totalH = yMain + (hasBottom ? 66 : 20);
+  const cy = hasTop ? (topLines === 2 ? 86 : 66) : 22;
+  let bottomSpace = 22;
+  if (inItem || outItem) bottomSpace = 76;
+  else if (isRev) bottomSpace = 28;
+  const h = cy + bottomSpace;
+  const uid = prefix + st.num;
 
-  let topSvg = "";
+  const defs = `
+    <defs>
+      ${makeMarker("mk-main-" + uid, "--accent")}
+      ${makeMarker("mk-amber-" + uid, "--amber")}
+      ${makeMarker("mk-in-" + uid, "--emerald")}
+      ${makeMarker("mk-out-" + uid, "--rose")}
+    </defs>`;
+
+  let mainArrow;
+  if (isRev) {
+    mainArrow = `
+      <path d="M 222,${cy + 13} L 14,${cy + 13} L 32,${cy + 23}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" opacity="0.42"/>
+      <path d="M 14,${cy} L 222,${cy} L 204,${cy - 10}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="miter"/>`;
+  } else {
+    mainArrow = `<line x1="14" y1="${cy}" x2="207" y2="${cy}" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="butt" marker-end="url(#mk-main-${uid})"/>`;
+  }
+
+  let topArc = "";
   if (hasTop) {
-    const ctrlY = yMain - 2;
-    const textHtml = topLines === 2
-      ? `<text x="130" y="21" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--amber)">${st.cofactorArc[0]}</text>
-         <text x="130" y="36" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--amber)">${st.cofactorArc[1]}</text>`
-      : `<text x="130" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)">${st.cofactorArc[0]}</text>`;
-
-    topSvg = `
-      <path d="M 22,12 C 50,${ctrlY} 210,${ctrlY} 238,12" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#rxAmber)" />
-      ${textHtml}
-    `;
+    if (topLines === 2) {
+      topArc = `
+        <path d="M 14,50 Q 120,104 212,54" fill="none" stroke="var(--amber)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-amber-${uid})"/>
+        ${makePill(120, 18, st.cofactorArc[0], "--amber", "--amber-soft", 10.5)}
+        ${makePill(120, 44, st.cofactorArc[1], "--amber", "--amber-soft", 10.5)}`;
+    } else {
+      topArc = `
+        <path d="M 24,16 Q 120,104 205,22" fill="none" stroke="var(--amber)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-amber-${uid})"/>
+        ${makePill(120, 30, st.cofactorArc[0], "--amber", "--amber-soft", 11.2)}`;
+    }
   }
 
-  let bottomSvg = "";
-  if (st.inMol) {
-    bottomSvg += `
-      <path d="M 46,${yMain + 42} Q 74,${yMain + 8} 116,${yMain + 6}" fill="none" stroke="var(--emerald)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#rxEmerald)" />
-      <text x="46" y="${yMain + 58}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald)">${st.inMol}</text>
-    `;
+  let inCurve = "";
+  if (inItem) {
+    const labelX = outItem ? 78 : 96;
+    inCurve = `
+      <path d="M 34,${cy + 64} Q 52,${cy} 102,${cy}" fill="none" stroke="var(--emerald)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-in-${uid})"/>
+      ${makePill(labelX, cy + 56, inItem, "--emerald", "--emerald-soft", 11.5)}`;
   }
-  if (st.outMol) {
-    bottomSvg += `
-      <path d="M 144,${yMain + 6} Q 186,${yMain + 8} 214,${yMain + 42}" fill="none" stroke="var(--rose)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#rxRose)" />
-      <text x="214" y="${yMain + 58}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--rose)">${st.outMol}</text>
-    `;
+
+  let outCurve = "";
+  if (outItem) {
+    const labelX = inItem ? 166 : 150;
+    outCurve = `
+      <path d="M 126,${cy} Q 186,${cy} 202,${cy + 46}" fill="none" stroke="var(--rose)" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#mk-out-${uid})"/>
+      ${makePill(labelX, cy + 56, outItem, "--rose", "--rose-soft", 11.5)}`;
   }
 
   return `
-    <svg class="arrow-svg" viewBox="0 0 260 ${totalH}" xmlns="http://www.w3.org/2000/svg" aria-label="Reakční šipka">
-      <defs>
-        <marker id="rxMain" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-          <path d="M0,1 L8,4 L0,7 Z" fill="var(--svg-bond)"/>
-        </marker>
-        <marker id="rxAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-          <path d="M0,1 L7,3.5 L0,6 Z" fill="var(--amber)"/>
-        </marker>
-        <marker id="rxEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-          <path d="M0,1 L7,3.5 L0,6 Z" fill="var(--emerald)"/>
-        </marker>
-        <marker id="rxRose" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-          <path d="M0,1 L7,3.5 L0,6 Z" fill="var(--rose)"/>
-        </marker>
-      </defs>
-      ${topSvg}
-      <line x1="14" y1="${yMain}" x2="240" y2="${yMain}" stroke="var(--svg-bond)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#rxMain)" />
-      ${bottomSvg}
-    </svg>
-  `;
+    <svg class="arrow-svg" viewBox="0 0 240 ${h}" shape-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg" aria-label="Reakční šipka">
+      ${defs}
+      ${topArc}
+      ${mainArrow}
+      ${inCurve}
+      ${outCurve}
+    </svg>`;
 }
 
 function renderStage() {
   const st = STEPS[currentStep];
-  const revLabel = st.revType === "rev"
-    ? `<span class="rev-badge rev">⇌ vratná</span>`
-    : st.revType === "irrev"
-      ? `<span class="rev-badge irrev">→ nevratná</span>`
-      : `<span class="rev-badge trans">→ transport krví</span>`;
 
   document.getElementById("stageCard").innerHTML = `
     <div class="stage-header">
@@ -1040,11 +1300,10 @@ function renderStage() {
 
       <div class="arrow-col">
         <div class="enzyme-pill ${st.cat}">
-          ${st.enzymeCz}
+          ${st.enzymeHtml || st.enzymeCz}
           <span class="en">${st.enzymeEn}</span>
         </div>
         ${renderReactionArrowSvg(st)}
-        ${revLabel}
       </div>
 
       <div class="mol-box">
@@ -1055,9 +1314,15 @@ function renderStage() {
     </div>
 
     <div class="mech-grid">
-      <div class="info-panel">
-        <h3>Mechanismus</h3>
-        <p>${st.mechanism}</p>
+      <div class="mech-left">
+        <div class="info-panel">
+          <h3>Mechanismus</h3>
+          <p>${st.mechanism}</p>
+        </div>
+        <div class="info-panel enz-panel">
+          <h3>${st.enzymeClass === "Dehydrogenáza" ? "Enzym · " : ""}<span class="enz-type">${st.enzymeClass}</span></h3>
+          <p>${st.enzymeDesc}</p>
+        </div>
       </div>
       <div class="info-panel">
         <h3>Klíčové body ke studiu</h3>
@@ -1179,7 +1444,7 @@ const QUIZ_POOL = [
   }
 ];
 
-let quizMode = "mixed";
+let quizMode = "organs";
 let quizQuestions = [];
 let quizIdx = 0;
 let quizScore = 0;
@@ -1194,7 +1459,7 @@ function shuffle(arr) {
 }
 
 function startQuiz() {
-  const filtered = quizMode === "mixed" ? QUIZ_POOL : QUIZ_POOL.filter(q => q.cat === quizMode);
+  const filtered = QUIZ_POOL.filter(q => q.cat === quizMode);
   quizQuestions = shuffle(filtered).slice(0, 10);
   quizIdx = 0;
   quizScore = 0;
@@ -1273,7 +1538,12 @@ document.querySelectorAll(".quiz-mode-btn").forEach(btn => {
     document.querySelectorAll(".quiz-mode-btn").forEach(b => b.classList.remove("primary"));
     btn.classList.add("primary");
     quizMode = btn.dataset.mode;
-    startQuiz();
+    const isFill = quizMode === "fill";
+    document.getElementById("quizCard").style.display = isFill ? "none" : "";
+    document.getElementById("quizStats").style.display = isFill ? "none" : "";
+    document.getElementById("fillCard").style.display = isFill ? "" : "none";
+    if (isFill) initFillOrder();
+    else startQuiz();
   });
 });
 
@@ -1289,9 +1559,243 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") goStep(currentStep - 1);
 });
 
+// ============================================================
+// FILL-IN-THE-STEP MODE (3. Doplň krok)
+// ============================================================
+const PROD_GROUPS = {
+  c3: ["pyruvate", "lactate", "alanine"],
+  c6: ["glucose", "g6p", "galactose"]
+};
+
+let fillShuffle = false;
+let fillOrder = STEPS.map((_, i) => i);
+let fillPos = 0;
+let fillPlaced = { enz: null, prod: null }; // { key, html/en or svgKey }
+let fillChecked = { enz: null, prod: null }; // null | "correct" | "wrong"
+let fillSolved = false;
+let fillSelected = null; // { kind: "enz"|"prod", key: string }
+let fillProdChoices = [];
+let fillEnzChoices = [];
+
+function initFillOrder() {
+  fillOrder = STEPS.map((_, i) => i);
+  if (fillShuffle) fillOrder = shuffle(fillOrder);
+  fillPos = 0;
+  setupFillStep();
+}
+
+function toggleFillShuffle() {
+  fillShuffle = !fillShuffle;
+  initFillOrder();
+}
+
+function setupFillStep() {
+  const st = STEPS[fillOrder[fillPos]];
+  fillPlaced = { enz: null, prod: null };
+  fillChecked = { enz: null, prod: null };
+  fillSolved = false;
+  fillSelected = null;
+
+  fillProdChoices = shuffle(PROD_GROUPS[st.productGroup]);
+  fillEnzChoices = shuffle([
+    { key: "target", html: st.enzymeHtml || st.enzymeCz, en: st.enzymeEn },
+    ...st.enzymeDistractors
+  ]);
+  renderFill();
+}
+
+function getMolSvgClean(key) {
+  if (key === "glucose") return SVG_MOLS.glucose("");
+  if (key === "pyruvate") return SVG_MOLS.pyruvate("");
+  if (key === "lactate") return SVG_MOLS.lactate("");
+  return SVG_MOLS[key]();
+}
+
+function selectBankCard(kind, key) {
+  if (fillSolved) return;
+  if (fillPlaced[kind] === key) return;
+  if (fillSelected && fillSelected.kind === kind && fillSelected.key === key) {
+    fillSelected = null;
+  } else {
+    fillSelected = { kind, key };
+  }
+  renderFill();
+}
+
+function clickSlot(kind) {
+  if (fillSolved) return;
+  if (fillSelected && fillSelected.kind === kind) {
+    fillPlaced[kind] = fillSelected.key;
+    fillChecked[kind] = null;
+    fillSelected = null;
+    renderFill();
+    return;
+  }
+  if (fillPlaced[kind]) {
+    fillPlaced[kind] = null;
+    fillChecked[kind] = null;
+    renderFill();
+  }
+}
+
+function onCardDragStart(e, kind, key) {
+  if (fillSolved) return;
+  e.dataTransfer.setData("text/plain", JSON.stringify({ kind, key }));
+}
+
+function onSlotDragOver(e, kind) {
+  e.preventDefault();
+  e.currentTarget.classList.add("over");
+}
+
+function onSlotDragLeave(e) {
+  e.currentTarget.classList.remove("over");
+}
+
+function onSlotDrop(e, kind) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("over");
+  if (fillSolved) return;
+  try {
+    const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+    if (data.kind === kind) {
+      fillPlaced[kind] = data.key;
+      fillChecked[kind] = null;
+      fillSelected = null;
+      renderFill();
+    }
+  } catch (_) {}
+}
+
+function checkFillStep() {
+  const st = STEPS[fillOrder[fillPos]];
+  const enzOk = fillPlaced.enz === "target";
+  const prodOk = fillPlaced.prod === st.productKey;
+  fillChecked = {
+    enz: enzOk ? "correct" : "wrong",
+    prod: prodOk ? "correct" : "wrong"
+  };
+  fillSolved = enzOk && prodOk;
+  renderFill();
+}
+
+function nextFillStep() {
+  if (fillPos + 1 < fillOrder.length) {
+    fillPos++;
+    setupFillStep();
+  } else {
+    initFillOrder();
+  }
+}
+
+function renderFill() {
+  const st = STEPS[fillOrder[fillPos]];
+
+  const placedEnzObj = fillEnzChoices.find(c => c.key === fillPlaced.enz);
+  const enzSlotCls = ["drop-slot", "enz-slot", fillPlaced.enz ? "filled" : "", fillChecked.enz || ""].filter(Boolean).join(" ");
+  const prodSlotCls = ["drop-slot", "prod-slot", fillPlaced.prod ? "filled" : "", fillChecked.prod || ""].filter(Boolean).join(" ");
+
+  const bothFilled = Boolean(fillPlaced.enz && fillPlaced.prod);
+
+  let msgHtml = `<span style="color:var(--muted)">Přetáhni nebo klikni na kartičku enzymu a produktu a vlož je do prázdných slotů.</span>`;
+  if (fillSolved) {
+    msgHtml = `<span style="color:var(--emerald)">✅ Správně! Odkryty názvy — můžeš přejít na další krok.</span>`;
+  } else if (fillChecked.enz === "wrong" || fillChecked.prod === "wrong") {
+    msgHtml = `<span style="color:var(--rose)">❌ Červeně označený slot nesedí — klikni na něj pro vrácení a zkus jinou kartičku.</span>`;
+  }
+
+  document.getElementById("fillCard").innerHTML = `
+    <div class="stage-header">
+      <div class="stage-title">
+        <span class="step-badge ${st.cat}">KROK ${st.num} / 6</span>
+        <h2>${st.title}</h2>
+      </div>
+      <button class="shuffle-btn ${fillShuffle ? 'active' : ''}" onclick="toggleFillShuffle()">🔀 Na přeskáčku${fillShuffle ? ' (zapnuto)' : ''}</button>
+      <span class="form-badge">${st.location} · (${fillPos + 1}/${fillOrder.length})</span>
+    </div>
+
+    <div class="reaction-stage">
+      <div class="mol-box">
+        <div class="mol-svg-wrap">${st.leftMol()}</div>
+        <div class="mol-name">${st.leftName}</div>
+        <div class="mol-en">${st.leftEn}</div>
+      </div>
+
+      <div class="arrow-col">
+        <div class="${enzSlotCls}"
+             onclick="clickSlot('enz')"
+             ondragover="onSlotDragOver(event,'enz')"
+             ondragleave="onSlotDragLeave(event)"
+             ondrop="onSlotDrop(event,'enz')">
+          ${placedEnzObj
+            ? `<div>${placedEnzObj.html}<span class="en" style="display:block;font-size:0.74rem;color:var(--muted);font-weight:500">${placedEnzObj.en}</span></div>`
+            : `<span>+ Doplň enzym / děj</span>`}
+        </div>
+        ${renderReactionArrowSvg(st, "f")}
+      </div>
+
+      <div class="${prodSlotCls}"
+           onclick="clickSlot('prod')"
+           ondragover="onSlotDragOver(event,'prod')"
+           ondragleave="onSlotDragLeave(event)"
+           ondrop="onSlotDrop(event,'prod')">
+        ${fillPlaced.prod
+          ? `<div class="mol-svg-wrap">${getMolSvgClean(fillPlaced.prod)}</div>
+             ${fillSolved ? `<div class="mol-name">${st.rightName}</div><div class="mol-en">${st.rightEn}</div>` : ''}`
+          : `<span>+ Doplň produkt (SVG vzorec)</span>`}
+      </div>
+    </div>
+
+    <div class="fill-banks">
+      <div class="bank-section">
+        <h3>Vyber produkt (3 strukturně podobné vzorce)</h3>
+        <div class="bank-grid-prod">
+          ${fillProdChoices.map(k => {
+            const used = fillPlaced.prod === k;
+            const sel = fillSelected && fillSelected.kind === "prod" && fillSelected.key === k;
+            return `<div class="bank-card ${used ? 'used' : ''} ${sel ? 'selected' : ''}"
+                         draggable="${!used && !fillSolved}"
+                         ondragstart="onCardDragStart(event,'prod','${k}')"
+                         onclick="selectBankCard('prod','${k}')">
+                      ${getMolSvgClean(k)}
+                    </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="bank-section">
+        <h3>Vyber enzym / děj</h3>
+        <div class="bank-grid-enz">
+          ${fillEnzChoices.map(c => {
+            const used = fillPlaced.enz === c.key;
+            const sel = fillSelected && fillSelected.kind === "enz" && fillSelected.key === c.key;
+            return `<div class="bank-card enz-card ${used ? 'used' : ''} ${sel ? 'selected' : ''}"
+                         draggable="${!used && !fillSolved}"
+                         ondragstart="onCardDragStart(event,'enz','${c.key}')"
+                         onclick="selectBankCard('enz','${c.key}')">
+                      <div>${c.html}</div>
+                      <span class="en">${c.en}</span>
+                    </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="fill-actions">
+      <div class="fill-msg">${msgHtml}</div>
+      <div class="btn-group">
+        ${fillSolved
+          ? `<button class="btn primary" onclick="nextFillStep()">${fillPos + 1 < fillOrder.length ? 'Další krok →' : 'Začít znovu ↻'}</button>`
+          : `<button class="btn primary" onclick="checkFillStep()" ${bothFilled ? '' : 'disabled'}>Zkontrolovat</button>`}
+      </div>
+    </div>
+  `;
+}
+
 // Init
 goStep(0);
 startQuiz();
+initFillOrder();
 </script>
 </body>
 </html>
