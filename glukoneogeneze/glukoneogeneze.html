@@ -570,7 +570,7 @@
 
     <div class="summary-bar">
       <div><strong>Celková rovnice glukoneogeneze:</strong></div>
-      <div class="eq-code">2 Pyruvát + 4 ATP + 2 GTP + 2 NADH + 2 H⁺ + 4 H₂O → Glukóza + 4 ADP + 2 GDP + 6 Pᵢ + 2 NAD⁺</div>
+      <div class="eq-code">2 Pyruvát + 4 ATP + 2 GTP + 2 NADH + 2 H⁺ + 6 H₂O → Glukóza + 4 ADP + 2 GDP + 6 Pᵢ + 2 NAD⁺</div>
     </div>
   </section>
 
@@ -931,7 +931,7 @@ const STEPS = [
     ],
     mechanism: "Protože přímá přeměna pyruvátu na fosfoenolpyruvát (PEP) je energeticky nevýhodná, obchází ji glukoneogeneze dvoukrokovým obchvatem přes meziprodukt oxalacetát. Glukoneogeneze začíná karboxylací pyruvátu na oxalacetát za katalýzy pyruvátkarboxylázy. Reakce vyžaduje ATP, CO₂ v podobě hydrogenuhličitanového iontu (HCO₃⁻) a koenzym biotin, který slouží jako přenašeč CO₂ (HCO₃⁻) do aktivního místa enzymu.",
     notes: [
-      noteWithDetail("Nevratný krok.", "Přímý zvrat pyruvátkinázy z glykolýzy je energeticky nevýhodný, proto se pyruvát nejprve aktivuje karboxylací za spotřeby ATP."),
+      noteWithDetail("Nevratný krok.", "Rozštěpení ATP uvolní více energie, než kolik vyžaduje samotné připojení CO₂ (HCO₃⁻) na pyruvát — zbývající přebytek energie posouvá rovnováhu směrem k oxalacetátu, a proto je krok nevratný."),
       "Koenzym biotin přenáší HCO₃⁻ (CO₂) do aktivního místa enzymu.",
       noteWithDetail("Pyruvátkarboxylázu aktivuje acetyl-CoA.", "Když má buňka hodně acetyl-CoA (z β-oxidace mastných kyselin), je to signál: „Energie z tuků máme dost, pyruvát už nepálíme v citrátovém cyklu, jdeme z něj vyrábět glukózu!“")
     ]
@@ -1147,8 +1147,7 @@ const STEPS = [
       { text: "+ H₂O", cls: "hi" },
       { text: "− Pᵢ", cls: "out" }
     ],
-    mechanism: "V závěrečném kroku se pomocí vody (H₂O) odštěpí poslední fosfátová skupina z uhlíku C6 glukóza-6-fosfátu (přes fosforylovaný histidin enzymu) a uvolní se volná glukóza a Pᵢ.",
-    mechanism: "Tento krok je přesnou analogií devátého kroku. V závěrečném kroku se pomocí vody (H₂O) odštěpí poslední fosfátová skupina z uhlíku C6 glukóza-6-fosfátu (přes fosforylovaný histidin enzymu) a uvolní se volná glukóza a Pᵢ.",
+    mechanism: "Funkčně jde o analogii 9. kroku (hydrolýza fosfátu). V závěrečném kroku se pomocí vody (H₂O) odštěpí poslední fosfátová skupina z uhlíku C6 glukóza-6-fosfátu (přes fosforylovaný histidin enzymu) a uvolní se volná glukóza a Pᵢ.",
     notes: [
       noteWithDetail("Nevratný krok.", "Stejně jako v kroku 9 je přímý zvrat glykolýzy (tvorba ATP) energeticky nevýhodný, proto se fosfát odštěpí hydrolýzou."),
       "Mechanismus se liší od kroku 9: probíhá přes fosforylovaný histidin enzymu."
@@ -1323,7 +1322,7 @@ const ENZYME_TYPES = {
   },
   "kináza": {
     name: "Kináza",
-    desc: "Enzym, který připojuje na cílovou molekulu (substrát) výhradně fosfátovou skupinu (PO₄³⁻) – reakci však umí katalyzovat i opačně, takže fosfátovou skupinu dokáže ze substrátu i odebírat."
+    desc: "Enzym ze třídy transferáz, který přenáší fosfátovou skupinu (PO₄³⁻) mezi vysokoenergetickým donorem (typicky ATP) a substrátem."
   },
   "izomeráza": {
     name: "Izomeráza",
@@ -1343,7 +1342,7 @@ const ENZYME_TYPES = {
   },
   "enoláza": {
     name: "Enoláza",
-    desc: "Odštěpuje z molekuly vodu (H₂O) za vzniku dvojné vazby (dehydratace); umí i opačnou reakci (připojit molekulu vody za zrušení dvojné vazby (hydratace))."
+    desc: "Odštěpuje z molekuly vodu (H₂O) za vzniku dvojné vazby (dehydratace); umí i opačnou reakci (hydratace – připojení molekuly vody za zrušení dvojné vazby)."
   }
 };
 
@@ -1356,20 +1355,29 @@ function highlightEnzyme(name) {
   return name.replace(/(karboxykináza|karboxyláza|fosfatáza|kináza|izomeráza|dehydrogenáza|mutáza|aldoláza|enoláza)$/i, '<span class="enz-type">$1</span>');
 }
 
+function getBadgeClass(cat) {
+  if (cat === "join") return "join";
+  if (cat === "open") return "open";
+  return "";
+}
+
+function getMultBadge(mult) {
+  return mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+}
+
 function renderGuide() {
   renderStepper();
   const s = STEPS[currentStep];
   const enzInfo = getEnzymeTypeInfo(s.enzymeCz);
-
-  let badgeClass = "";
-  if (s.cat === "join") badgeClass = "join";
-  else if (s.cat === "open") badgeClass = "open";
-
-  const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+  const badgeClass = getBadgeClass(s.cat);
+  const multBadge = getMultBadge(s.mult);
+  const enzDesc = enzInfo
+    ? enzInfo.desc + (enzInfo.name === "Kináza" && s.reversible ? " Tento enzym katalyzuje i zpětnou reakci." : "")
+    : "";
   const enzPanelHtml = enzInfo ? `
         <div class="info-panel">
           <h3>Enzym · <span class="enz-type">${enzInfo.name}</span></h3>
-          <p>${enzInfo.desc}</p>
+          <p>${enzDesc}</p>
         </div>` : "";
 
   document.getElementById("stageCard").innerHTML = `
@@ -1462,7 +1470,7 @@ function buildEnzymeQuestions() {
       type: "abcd",
       q: `Který enzym katalyzuje krok ${s.n} (${s.typeCz})?`,
       visual: `
-        ${SVG_MOLS[s.reactants[0].key](s.reactants[0].hi || "")}
+        ${s.reactants.map(r => SVG_MOLS[r.key](r.hi || "")).join('<div style="font-size:1.5rem;font-weight:800;color:var(--accent)">+</div>')}
         <div style="font-size:1.7rem;font-weight:800;color:var(--accent)">→</div>
         ${SVG_MOLS[s.products[0].key](s.products[0].hi || "")}`,
       options: opts.map(o => o.enzymeCz),
@@ -1560,10 +1568,8 @@ function renderFillStep(item, total) {
     : `Krok ${s.n} / ${total}`;
   document.getElementById("qScore").textContent = `Skóre: ${quizState.score} / ${total}`;
 
-  let badgeClass = "";
-  if (s.cat === "join") badgeClass = "join";
-  else if (s.cat === "open") badgeClass = "open";
-  const multBadge = s.mult === 2 ? '<span class="mult-badge">Probíhá 2× na 1 glukózu</span>' : "";
+  const badgeClass = getBadgeClass(s.cat);
+  const multBadge = getMultBadge(s.mult);
 
   const usedIds = new Set(Object.values(item.slots).filter(Boolean));
   const allFilled = Object.values(item.slots).every(Boolean);
@@ -1603,25 +1609,20 @@ function renderFillStep(item, total) {
     .map((_, i) => renderMolSlot("p-" + i, s.products.length > 1 ? `Přetáhni produkt ${i + 1}` : "Přetáhni produkt"))
     .join('<div style="font-weight:800;font-size:1.2rem;color:var(--accent)">+</div>');
 
-  const molBankHtml = item.molCards.map(c => {
-    const isUsed = usedIds.has(c.id);
-    const isSel = item.selected && item.selected.kind === "mol" && item.selected.cardId === c.id;
-    const cls = ["drag-card", "mol-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
-    return `
-      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="mol" data-card="${c.id}">
-        ${SVG_MOLS[c.key](c.hi)}
+  function renderBankCards(cards, kind, renderContent) {
+    return cards.map(c => {
+      const isUsed = usedIds.has(c.id);
+      const isSel = item.selected && item.selected.kind === kind && item.selected.cardId === c.id;
+      const cls = ["drag-card", kind + "-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
+      return `
+      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="${kind}" data-card="${c.id}">
+        ${renderContent(c)}
       </div>`;
-  }).join("");
+    }).join("");
+  }
 
-  const enzBankHtml = item.enzCards.map(c => {
-    const isUsed = usedIds.has(c.id);
-    const isSel = item.selected && item.selected.kind === "enz" && item.selected.cardId === c.id;
-    const cls = ["drag-card", "enz-card", isUsed ? "used" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
-    return `
-      <div class="${cls}" draggable="${!isUsed && !item.solved}" data-kind="enz" data-card="${c.id}">
-        ${c.name}
-      </div>`;
-  }).join("");
+  const molBankHtml = renderBankCards(item.molCards, "mol", c => SVG_MOLS[c.key](c.hi));
+  const enzBankHtml = renderBankCards(item.enzCards, "enz", c => c.name);
 
   const fbShow = item.solved || Object.values(item.status).includes("wrong");
   let fbHtml = "";
